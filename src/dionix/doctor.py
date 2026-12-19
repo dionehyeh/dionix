@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import importlib.resources
 import os
 import platform
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
+
+from .config import get_setting
 
 
 def is_termux() -> bool:
@@ -63,6 +67,38 @@ def _cmd_first_line(cmd: list[str]) -> str | None:
         return None
 
 
+def ensure_ca_bundle() -> str | None:
+    """Ensure SSL_CERT_FILE points to a real file (fixes zipped certifi on Android/Chaquopy)."""
+    existing = os.environ.get("SSL_CERT_FILE")
+    if existing and Path(existing).is_file():
+        return existing
+    try:
+        import certifi
+        where = certifi.where()
+        if where and Path(where).is_file():
+            os.environ.setdefault("SSL_CERT_FILE", where)
+            os.environ.setdefault("REQUESTS_CA_BUNDLE", where)
+            return where
+        data = certifi.contents().encode("utf-8")
+    except Exception:
+        try:
+            data = importlib.resources.files("certifi").joinpath("cacert.pem").read_bytes()
+        except Exception:
+            return None
+    cache_dir = Path(os.environ.get("DIONIX_CONFIG_DIR") or tempfile.gettempdir())
+    try:
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        out = cache_dir / "cacert.pem"
+        if not out.is_file() or out.stat().st_size != len(data):
+            out.write_bytes(data)
+        path_str = str(out)
+        os.environ["SSL_CERT_FILE"] = path_str
+        os.environ["REQUESTS_CA_BUNDLE"] = path_str
+        return path_str
+    except OSError:
+        return None
+
+
 def ffmpeg_bin() -> str | None:
     """Return configured DIONIX_FFMPEG binary (e.g. Android libffmpeg.so) or PATH ffmpeg."""
     override = os.environ.get("DIONIX_FFMPEG")
@@ -102,6 +138,7 @@ def check_environment(output_dir: Path | None = None) -> dict[str, Any]:
     except OSError:
         pass
 
+    ca_path = ensure_ca_bundle()
     ffmpeg_path = ffmpeg_bin()
     yt_dlp_ver = _module_version("yt_dlp")
     gal_ver = _module_version("gallery_dl") or shutil.which("gallery-dl")
@@ -111,6 +148,7 @@ def check_environment(output_dir: Path | None = None) -> dict[str, Any]:
         {"name": "yt-dlp", "ok": bool(yt_dlp_ver), "version": yt_dlp_ver, "hint": "pip install -U yt-dlp"},
         {"name": "gallery-dl", "ok": bool(gal_ver), "version": gal_ver, "hint": "pip install -U gallery-dl"},
         {"name": "ffmpeg", "ok": bool(ffmpeg_path), "version": _cmd_first_line([ffmpeg_path, "-version"]) if ffmpeg_path else None, "hint": "Required for audio/video conversion and cover art."},
+        {"name": "ssl_certs", "ok": bool(ca_path), "version": ca_path, "hint": "Reinstall certifi if HTTPS requests fail."},
         {"name": "output_dir", "ok": writable, "version": str(target), "hint": "Run `termux-setup-storage` on Termux or choose a writable path with -o."},
     ]
     return {
@@ -120,9 +158,10 @@ def check_environment(output_dir: Path | None = None) -> dict[str, Any]:
         "checks": checks,
         "ffmpeg_hints": {} if ffmpeg_path else ffmpeg_hints(),
         "llm_providers": {
-            "gemini": bool(os.environ.get("GEMINI_API_KEY")),
-            "openai": bool(os.environ.get("OPENAI_API_KEY")),
-            "ollama": os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434"),
+            "gemini": bool(get_setting("gemini_api_key", "GEMINI_API_KEY")),
+            "openai": bool(get_setting("openai_api_key", "OPENAI_API_KEY")),
+            "youtube_api": bool(get_setting("youtube_api_key", "YOUTUBE_API_KEY")),
+            "ollama": get_setting("ollama_url", "OLLAMA_URL") or "http://127.0.0.1:11434",
         },
     }
 

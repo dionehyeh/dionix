@@ -11,7 +11,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable
 
-from .doctor import ffmpeg_bin, has_gallery_dl
+from .doctor import ensure_ca_bundle, ffmpeg_bin, has_gallery_dl
 from .router import AUDIO_FORMATS, IMAGE_FORMATS, infer_media, route_url
 
 ProgressCallback = Callable[[dict[str, Any]], None]
@@ -179,6 +179,7 @@ def _run_gallery_dl(
     if not has_gallery_dl():
         return ItemResult(url, url, "gallery-dl", "error", error="gallery-dl not installed. Run: pip install -U gallery-dl")
 
+    ensure_ca_bundle()
     opts.output_dir.mkdir(parents=True, exist_ok=True)
     exe = shutil.which("gallery-dl")
     cmd = ([exe] if exe else [sys.executable, "-m", "gallery_dl"]) + ["--directory", str(opts.output_dir)]
@@ -226,6 +227,7 @@ def _run_ytdlp(
     except ImportError:
         return ItemResult(url, title_hint or url, "yt-dlp", "error", error="yt-dlp not installed. Run: pip install -U yt-dlp"), []
 
+    ensure_ca_bundle()
     opts.output_dir.mkdir(parents=True, exist_ok=True)
     last_file: list[str] = []
 
@@ -326,6 +328,7 @@ def download_batch(
     cancel_event: threading.Event | None = None,
     on_progress: ProgressCallback | None = None,
 ) -> BatchResult:
+    ensure_ca_bundle()
     opts.output_dir.mkdir(parents=True, exist_ok=True)
     if not targets:
         return BatchResult(0, 0, 0, 0, 0)

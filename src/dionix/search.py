@@ -1,10 +1,9 @@
-"""Multi-source smart search with heuristic ranking, dedup, and optional LLM expansion."""
+"""Multi-source smart search with Unicode scoring, heuristic expansion, YouTube API v3, and optional LLM."""
 
 from __future__ import annotations
 
 import json
 import math
-import os
 import re
 import shutil
 import subprocess
@@ -16,7 +15,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-from .doctor import has_gallery_dl
+from .config import get_setting
+from .doctor import ensure_ca_bundle, has_gallery_dl
 from .router import normalize_sources
 
 _NOISE_TAGS = re.compile(
@@ -79,19 +79,53 @@ class SearchResponse:
         }
 
 
+def format_error(exc: Exception) -> str:
+    """Unwrap yt-dlp NoSupportingHandlers so real transport/SSL errors are visible."""
+    unexpected = getattr(exc, "unexpected_errors", None)
+    if unexpected:
+        details = "; ".join(f"{type(err).__name__}: {err}" for err in unexpected[:3])
+        return f"{exc} [{details}]"
+    return str(exc)
+
+
 def normalize_title(title: str) -> str:
+    """Unicode-safe title normalization (preserves Malayalam, Syriac, Hindi, Arabic, CJK, etc.)."""
     cleaned = _NOISE_TAGS.sub(" ", title)
     cleaned = re.sub(r"\b(?:official\s+(?:video|audio|music\s+video)|lyrics?)\b", " ", cleaned, flags=re.I)
-    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9\s]", " ", cleaned.lower())).strip()
+    cleaned = re.sub(r"[^\w\s]", " ", cleaned.lower(), flags=re.UNICODE).replace("_", " ")
+    return re.sub(r"\s+", " ", cleaned).strip()
 
 
 def _tokens(query: str) -> list[str]:
-    words = re.findall(r"[a-z0-9]+", query.lower())
+    words = re.findall(r"[^\W_]+", query.lower(), flags=re.UNICODE)
     return [w for w in words if len(w) > 1 and w not in _STOP_WORDS] or words
 
 
 def _allow_long(query_lower: str) -> bool:
     return any(h in query_lower for h in _LONG_HINTS)
+
+
+def heuristic_expand(query: str, count: int, media: str) -> list[str]:
+    """Generate simple fallback sub-queries when asking for larger batches without an LLM."""
+    base = query.strip()
+    if count < 10:
+        return [base]
+    low = base.lower()
+    variants = [base]
+    if media == "audio":
+        extras = ("songs", "audio", "classic", "collection")
+        for word in extras:
+            if word not in low:
+                variants.append(f"{base} {word}")
+            if len(variants) >= 3:
+                break
+    elif media == "video":
+        for word in ("official", "hd", "best"):
+            if word not in low:
+                variants.append(f"{base} {word}")
+            if len(variants) >= 2:
+                break
+    return variants
 
 
 def score_candidate(cand: Candidate, query: str, media: str, *, subquery: str | None = None) -> Candidate:
@@ -174,7 +208,6 @@ def filter_and_deduplicate(candidates: list[Candidate], count: int, media: str, 
     if count <= 0 or len(unique) <= count or len(_tokens(query)) > 2:
         return unique[: max(0, count)]
 
-    # Soft uploader cap on broad queries so one channel doesn't hog every slot.
     selected: list[Candidate] = []
     deferred: list[Candidate] = []
     counts: dict[str, int] = {}
@@ -192,6 +225,7 @@ def filter_and_deduplicate(candidates: list[Candidate], count: int, media: str, 
 
 
 def _http_post_json(url: str, payload: dict[str, Any], headers: dict[str, str], timeout: int = 12) -> dict[str, Any]:
+    ensure_ca_bundle()
     req = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
@@ -214,37 +248,38 @@ def _parse_query_list(text: str) -> list[str]:
 def expand_query_with_llm(query: str, count: int, media: str, provider: str = "auto") -> tuple[list[str], str | None]:
     target = max(3, min(6, (count // 5) + 2))
     prompt = (
-        f"Generate {target} diverse search queries for downloading {count} {media} items.\n"
+        f"Generate {target} diverse YouTube/SoundCloud search queries to find {count} distinct {media} items.\n"
         f"Request: {query}\nReturn ONLY a JSON array of strings."
     )
     chosen = provider.strip().lower()
+    gemini_key = get_setting("gemini_api_key", "GEMINI_API_KEY")
+    openai_key = get_setting("openai_api_key", "OPENAI_API_KEY")
+
     if chosen == "auto":
-        chosen = "gemini" if os.environ.get("GEMINI_API_KEY") else ("openai" if os.environ.get("OPENAI_API_KEY") else "ollama")
+        chosen = "gemini" if gemini_key else ("openai" if openai_key else "ollama")
 
     try:
         if chosen == "gemini":
-            key = os.environ.get("GEMINI_API_KEY")
-            if not key:
-                return [query], "GEMINI_API_KEY not set; using heuristic search."
-            model = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(model)}:generateContent?key={urllib.parse.quote(key)}"
+            if not gemini_key:
+                return [query], "Gemini API key not set (add it in Doctor / API Keys); using heuristic search."
+            model = get_setting("gemini_model", "GEMINI_MODEL") or "gemini-2.0-flash"
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(model)}:generateContent?key={urllib.parse.quote(gemini_key)}"
             raw = _http_post_json(url, {"contents": [{"parts": [{"text": prompt}]}]}, {})
             queries = _parse_query_list(raw["candidates"][0]["content"]["parts"][0]["text"])
         elif chosen == "openai":
-            key = os.environ.get("OPENAI_API_KEY")
-            if not key:
-                return [query], "OPENAI_API_KEY not set; using heuristic search."
-            base = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-            model = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
+            if not openai_key:
+                return [query], "OpenAI API key not set (add it in Doctor / API Keys); using heuristic search."
+            base = (get_setting("openai_base_url", "OPENAI_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
+            model = get_setting("openai_model", "OPENAI_MODEL") or "gpt-4o-mini"
             raw = _http_post_json(
                 f"{base}/chat/completions",
                 {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.7},
-                {"Authorization": f"Bearer {key}"},
+                {"Authorization": f"Bearer {openai_key}"},
             )
             queries = _parse_query_list(raw["choices"][0]["message"]["content"])
         elif chosen == "ollama":
-            base = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
-            model = os.environ.get("OLLAMA_MODEL", "llama3.2")
+            base = (get_setting("ollama_url", "OLLAMA_URL") or "http://127.0.0.1:11434").rstrip("/")
+            model = get_setting("ollama_model", "OLLAMA_MODEL") or "llama3.2"
             raw = _http_post_json(f"{base}/api/generate", {"model": model, "prompt": prompt, "stream": False}, {}, timeout=15)
             queries = _parse_query_list(raw.get("response", ""))
         else:
@@ -259,9 +294,44 @@ def expand_query_with_llm(query: str, count: int, media: str, provider: str = "a
     return out[: target + 1], None
 
 
+def _search_youtube_api(source: str, query: str, limit: int, api_key: str) -> list[Candidate]:
+    """Search YouTube via official Data API v3 when user configures youtube_api_key."""
+    ensure_ca_bundle()
+    q_text = query if (source != "ytmusic" or "audio" in query.lower()) else f"{query} official audio"
+    params = urllib.parse.urlencode({
+        "part": "snippet",
+        "type": "video",
+        "q": q_text,
+        "maxResults": str(max(1, min(50, limit))),
+        "key": api_key,
+    })
+    url = f"https://www.googleapis.com/youtube/v3/search?{params}"
+    with urllib.request.urlopen(url, timeout=15) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+
+    items: list[Candidate] = []
+    for entry in data.get("items") or []:
+        vid_id = str((entry.get("id") or {}).get("videoId") or "")
+        snippet = entry.get("snippet") or {}
+        if not vid_id:
+            continue
+        thumbs = snippet.get("thumbnails") or {}
+        thumb = (thumbs.get("medium") or thumbs.get("default") or {}).get("url")
+        items.append(Candidate(
+            id=vid_id,
+            title=str(snippet.get("title") or vid_id),
+            url=f"https://www.youtube.com/watch?v={vid_id}",
+            source=source,
+            uploader=str(snippet.get("channelTitle") or ""),
+            thumbnail=thumb,
+        ))
+    return items
+
+
 def _search_ytdlp(source: str, query: str, limit: int) -> list[Candidate]:
     import yt_dlp
 
+    ensure_ca_bundle()
     if source == "sc":
         spec = f"scsearch{limit}:{query}"
     elif source == "ytmusic":
@@ -269,7 +339,8 @@ def _search_ytdlp(source: str, query: str, limit: int) -> list[Candidate]:
     else:
         spec = f"ytsearch{limit}:{query}"
 
-    with yt_dlp.YoutubeDL({"quiet": True, "no_warnings": True, "extract_flat": "in_playlist", "skip_download": True, "socket_timeout": 20}) as ydl:
+    opts = {"quiet": True, "no_warnings": True, "extract_flat": "in_playlist", "skip_download": True, "socket_timeout": 20}
+    with yt_dlp.YoutubeDL(opts) as ydl:
         info = ydl.extract_info(spec, download=False)
 
     items: list[Candidate] = []
@@ -277,7 +348,9 @@ def _search_ytdlp(source: str, query: str, limit: int) -> list[Candidate]:
         if not e:
             continue
         vid_id = str(e.get("id") or "")
-        url = e.get("url") or e.get("webpage_url") or ""
+        webpage = str(e.get("webpage_url") or "")
+        raw_url = str(e.get("url") or "")
+        url = webpage if webpage.startswith(("http://", "https://")) else raw_url
         if (not url or not url.startswith(("http://", "https://"))) and vid_id and source in ("yt", "ytmusic"):
             url = f"https://www.youtube.com/watch?v={vid_id}"
         if not url:
@@ -292,6 +365,15 @@ def _search_ytdlp(source: str, query: str, limit: int) -> list[Candidate]:
             view_count=int(e["view_count"]) if e.get("view_count") is not None else None,
         ))
     return items
+
+
+def _search_youtube_or_ytdlp(source: str, query: str, limit: int, yt_api_key: str) -> list[Candidate]:
+    if source in ("yt", "ytmusic") and yt_api_key:
+        try:
+            return _search_youtube_api(source, query, limit, yt_api_key)
+        except Exception:
+            pass
+    return _search_ytdlp(source, query, limit)
 
 
 def _search_pinterest(query: str, limit: int) -> list[Candidate]:
@@ -348,11 +430,17 @@ def smart_search(
 
     source_list = normalize_sources(sources, target_media)
     warnings: list[str] = []
-    expanded = [clean]
-    if llm_provider and llm_provider.lower() != "none":
-        expanded, warn = expand_query_with_llm(clean, count, target_media, llm_provider)
+    provider = llm_provider if llm_provider is not None else get_setting("llm_provider")
+    yt_api_key = get_setting("youtube_api_key", "YOUTUBE_API_KEY")
+
+    if provider and provider.lower() != "none":
+        expanded, warn = expand_query_with_llm(clean, count, target_media, provider)
         if warn:
             warnings.append(warn)
+        if len(expanded) == 1:
+            expanded = heuristic_expand(clean, count, target_media)
+    else:
+        expanded = heuristic_expand(clean, count, target_media)
 
     per_task = max(8, min(40, math.ceil((count * 2.5) / max(1, len(source_list) * len(expanded))) + 4))
     tasks = [(src, subq) for src in source_list for subq in expanded]
@@ -360,7 +448,10 @@ def smart_search(
 
     with ThreadPoolExecutor(max_workers=min(6, len(tasks))) as pool:
         futs = {
-            pool.submit(_search_pinterest if src == "pinterest" else _search_ytdlp, *( (subq, per_task) if src == "pinterest" else (src, subq, per_task) )): (src, subq)
+            pool.submit(
+                _search_pinterest if src == "pinterest" else _search_youtube_or_ytdlp,
+                *((subq, per_task) if src == "pinterest" else (src, subq, per_task, yt_api_key)),
+            ): (src, subq)
             for src, subq in tasks
         }
         for fut in as_completed(futs):
@@ -369,7 +460,7 @@ def smart_search(
                 for cand in fut.result():
                     raw.append(score_candidate(cand, clean, target_media, subquery=subq))
             except Exception as exc:
-                warnings.append(f"{src} search failed for '{subq}': {exc}")
+                warnings.append(f"{src} search failed for '{subq}': {format_error(exc)}")
 
     ranked = filter_and_deduplicate(raw, count, target_media, clean)
     if len(ranked) < count:

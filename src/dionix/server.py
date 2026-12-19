@@ -17,6 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+from .config import public_config, save_config
 from .doctor import check_environment, default_download_dir
 from .downloader import BatchResult, DownloadOptions, download_batch, download_urls
 from .router import AUDIO_FORMATS, IMAGE_FORMATS, VIDEO_FORMATS, is_http_url
@@ -249,6 +250,8 @@ def _make_handler(state: AppState) -> type[BaseHTTPRequestHandler]:
                     "formats": {"audio": list(AUDIO_FORMATS), "video": list(VIDEO_FORMATS), "image": list(IMAGE_FORMATS)},
                     "auth_required": bool(state.access_token),
                 })
+            elif path == "/api/config":
+                self._json(HTTPStatus.OK, public_config())
             elif path == "/api/doctor":
                 self._json(HTTPStatus.OK, check_environment(state.output_dir))
             elif path == "/api/jobs":
@@ -299,7 +302,10 @@ def _make_handler(state: AppState) -> type[BaseHTTPRequestHandler]:
                 self._json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
                 return
 
-            if path == "/api/search":
+            if path == "/api/config":
+                save_config(body)
+                self._json(HTTPStatus.OK, public_config())
+            elif path == "/api/search":
                 try:
                     res = smart_search(
                         str(body.get("query") or ""),

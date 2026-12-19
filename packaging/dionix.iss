@@ -2,7 +2,7 @@
 ; Installs dionix.exe (CLI) + dionix-gui.exe (GUI), updates PATH, adds Start Menu shortcut.
 
 #define AppName "Dionix"
-#define AppVersion "0.2.0"
+#define AppVersion "0.2.1"
 #define AppExe "dionix-gui.exe"
 
 [Setup]

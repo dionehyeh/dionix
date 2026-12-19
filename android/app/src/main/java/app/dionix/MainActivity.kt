@@ -93,10 +93,12 @@ class MainActivity : AppCompatActivity() {
                 // Continue without transcoding if storage is full.
             }
 
+            val configDir = File(filesDir, "config").apply { mkdirs() }
             val py = Python.getInstance()
             val environ = py.getModule("os").get("environ")
             environ?.callAttr("__setitem__", "DIONIX_ANDROID", "1")
             environ?.callAttr("__setitem__", "DIONIX_OUTPUT_DIR", outputDir.absolutePath)
+            environ?.callAttr("__setitem__", "DIONIX_CONFIG_DIR", configDir.absolutePath)
 
             val ffmpegLib = File(applicationInfo.nativeLibraryDir, "libffmpeg.so")
             val ffmpegUsrLib = File(noBackupFilesDir, "youtubedl-android/packages/ffmpeg/usr/lib")

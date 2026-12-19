@@ -13,6 +13,7 @@ import urllib.request
 from pathlib import Path
 from unittest.mock import patch
 
+from dionix.config import load_config, public_config, save_config
 from dionix.desktop import install_desktop_entry, uninstall_desktop_entry
 from dionix.downloader import DownloadOptions, build_ytdlp_options
 from dionix.router import normalize_sources, route_url
@@ -20,6 +21,8 @@ from dionix.search import (
     Candidate,
     expand_query_with_llm,
     filter_and_deduplicate,
+    format_error,
+    heuristic_expand,
     normalize_title,
     score_candidate,
 )
@@ -57,6 +60,22 @@ class SearchTests(unittest.TestCase):
             normalize_title("Daft Punk - One More Time (Official Video) [4K]"),
             normalize_title("Daft Punk - One More Time (Lyrics)"),
         )
+        # Preserve non-Latin scripts so distinct songs do not collapse together.
+        self.assertNotEqual(
+            normalize_title("നന്മനിറഞ്ഞ മറിയമേ"),
+            normalize_title("അത്യുന്നതനുടെ മറവിൽ"),
+        )
+
+    def test_heuristic_expand_and_format_error(self) -> None:
+        self.assertGreaterEqual(len(heuristic_expand("syriac malayalam hymns", 20, "audio")), 2)
+        self.assertEqual(heuristic_expand("syriac malayalam hymns", 5, "audio"), ["syriac malayalam hymns"])
+
+        class FakeErr(Exception):
+            unexpected_errors = [OSError("bad cert"), RuntimeError("boom")]
+
+        msg = format_error(FakeErr("Unable to handle request: 2 unexpected error(s)"))
+        self.assertIn("OSError: bad cert", msg)
+        self.assertIn("RuntimeError: boom", msg)
 
     def test_score_prefers_song_over_reaction_and_mix(self) -> None:
         good = score_candidate(Candidate("1", "Party Rock Anthem (Official Audio)", "https://x/1", "ytmusic", "LMFAO - Topic", 260, 5_000_000), "party songs", "audio")
@@ -132,6 +151,22 @@ class DesktopAndServerTests(unittest.TestCase):
                 removed = uninstall_desktop_entry()
                 self.assertTrue(removed)
                 self.assertFalse(desktop_path.exists())
+
+    def test_config_store_masks_secrets(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.dict(os.environ, {"DIONIX_CONFIG_DIR": tmp}):
+                save_config({"llm_provider": "gemini", "gemini_api_key": "AIzaSecret1234", "youtube_api_key": "YTKey9999"})
+                raw = load_config()
+                self.assertEqual(raw["gemini_api_key"], "AIzaSecret1234")
+                pub = public_config()
+                self.assertTrue(pub["has_gemini_api_key"])
+                self.assertEqual(pub["gemini_api_key_hint"], "...1234")
+                self.assertNotIn("gemini_api_key", pub)
+                # Empty update preserves existing secret; clear flag wipes it.
+                save_config({"gemini_api_key": ""})
+                self.assertEqual(load_config()["gemini_api_key"], "AIzaSecret1234")
+                save_config({"clear_gemini_api_key": True})
+                self.assertEqual(load_config()["gemini_api_key"], "")
 
     def test_token_auth_icon_and_path_traversal_blocked(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

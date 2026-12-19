@@ -411,7 +411,7 @@
     }
     label:first-child { margin-top: 0; }
 
-    input[type="text"], input[type="number"], textarea, select {
+    input[type="text"], input[type="password"], input[type="number"], textarea, select {
       width: 100%;
       background: var(--surface-alt);
       color: var(--ink);
@@ -884,6 +884,7 @@
             <div>
               <label for="search-llm">AI Query Expansion</label>
               <select id="search-llm">
+                <option value="">Use saved default</option>
                 <option value="none">Off (Heuristic only)</option>
                 <option value="auto">Auto (Gemini/OpenAI/Ollama)</option>
                 <option value="ollama">Ollama (Local)</option>
@@ -891,6 +892,9 @@
                 <option value="openai">OpenAI</option>
               </select>
             </div>
+          </div>
+          <div style="margin-top:10px;">
+            <button type="button" id="open-keys-btn" class="btn btn-sm">Configure API Keys &amp; AI</button>
           </div>
         </details>
 
@@ -942,13 +946,72 @@
       </div>
     </section>
 
-    <!-- DOCTOR VIEW -->
+    <!-- DOCTOR & SETTINGS VIEW -->
     <section id="view-doctor" class="view">
       <div class="card">
         <div class="row-between">
           <div>
+            <h2 class="card-title" style="font-size:1.1rem;">API Keys &amp; AI Search</h2>
+            <p class="card-sub">Stored locally on device. Keys are never sent back in plain text.</p>
+          </div>
+        </div>
+
+        <label for="cfg-provider">Default AI Query Expansion</label>
+        <select id="cfg-provider">
+          <option value="none">Off (Built-in heuristic expansion)</option>
+          <option value="auto">Auto (Gemini → OpenAI → Ollama)</option>
+          <option value="gemini">Gemini</option>
+          <option value="openai">OpenAI-compatible</option>
+          <option value="ollama">Ollama (Local)</option>
+        </select>
+
+        <div class="grid-2" style="margin-top:8px;">
+          <div>
+            <label for="cfg-yt-key">YouTube Data API v3 Key <span id="hint-yt" style="font-weight:500;"></span></label>
+            <input id="cfg-yt-key" type="password" autocomplete="off" placeholder="Optional fast YT search key" />
+          </div>
+          <div>
+            <label for="cfg-gemini-key">Gemini API Key <span id="hint-gemini" style="font-weight:500;"></span></label>
+            <input id="cfg-gemini-key" type="password" autocomplete="off" placeholder="AIza..." />
+          </div>
+          <div>
+            <label for="cfg-gemini-model">Gemini Model</label>
+            <input id="cfg-gemini-model" type="text" placeholder="gemini-2.0-flash" />
+          </div>
+          <div>
+            <label for="cfg-openai-key">OpenAI API Key <span id="hint-openai" style="font-weight:500;"></span></label>
+            <input id="cfg-openai-key" type="password" autocomplete="off" placeholder="sk-..." />
+          </div>
+          <div>
+            <label for="cfg-openai-base">OpenAI Base URL</label>
+            <input id="cfg-openai-base" type="text" placeholder="https://api.openai.com/v1" />
+          </div>
+          <div>
+            <label for="cfg-openai-model">OpenAI Model</label>
+            <input id="cfg-openai-model" type="text" placeholder="gpt-4o-mini" />
+          </div>
+          <div>
+            <label for="cfg-ollama-url">Ollama URL</label>
+            <input id="cfg-ollama-url" type="text" placeholder="http://127.0.0.1:11434" />
+          </div>
+          <div>
+            <label for="cfg-ollama-model">Ollama Model</label>
+            <input id="cfg-ollama-model" type="text" placeholder="llama3.2" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="save-cfg-btn" class="btn btn-primary">Save Settings</button>
+          <button type="button" id="clear-keys-btn" class="btn btn-danger">Clear Saved Keys</button>
+        </div>
+        <div id="cfg-banner" class="banner"></div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <div>
             <h2 class="card-title" style="font-size:1.1rem;">System Doctor</h2>
-            <p class="card-sub">Runtime health for yt-dlp, gallery-dl, ffmpeg, and storage.</p>
+            <p class="card-sub">Runtime health for yt-dlp, gallery-dl, ffmpeg, SSL certs, and storage.</p>
           </div>
           <button id="refresh-doctor-btn" class="btn btn-sm">Re-check</button>
         </div>
@@ -1059,7 +1122,7 @@
         ? '<line x1="4" y1="7" x2="14" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="11" y2="17"/>'
         : '<polyline points="15 18 9 12 15 6"/>';
       if (name === "files" || name === "home") { loadJobs(); loadFiles(); }
-      if (name === "doctor") { loadDoctor(); }
+      if (name === "doctor") { loadConfig(); loadDoctor(); }
     }
 
     document.getElementById("top-left-btn").addEventListener("click", () => {
@@ -1385,6 +1448,67 @@
     document.getElementById("refresh-queue-btn").addEventListener("click", () => { loadJobs(); loadFiles(); });
     document.getElementById("refresh-files-btn").addEventListener("click", loadFiles);
     document.getElementById("refresh-doctor-btn").addEventListener("click", loadDoctor);
+    document.getElementById("open-keys-btn").addEventListener("click", () => switchTab("doctor"));
+
+    async function loadConfig() {
+      try {
+        const c = await apiFetch("/api/config");
+        document.getElementById("cfg-provider").value = c.llm_provider || "none";
+        document.getElementById("cfg-gemini-model").value = c.gemini_model || "";
+        document.getElementById("cfg-openai-base").value = c.openai_base_url || "";
+        document.getElementById("cfg-openai-model").value = c.openai_model || "";
+        document.getElementById("cfg-ollama-url").value = c.ollama_url || "";
+        document.getElementById("cfg-ollama-model").value = c.ollama_model || "";
+        document.getElementById("hint-yt").textContent = c.has_youtube_api_key ? `(${c.youtube_api_key_hint})` : "";
+        document.getElementById("hint-gemini").textContent = c.has_gemini_api_key ? `(${c.gemini_api_key_hint})` : "";
+        document.getElementById("hint-openai").textContent = c.has_openai_api_key ? `(${c.openai_api_key_hint})` : "";
+      } catch {}
+    }
+
+    document.getElementById("save-cfg-btn").addEventListener("click", async () => {
+      try {
+        await apiFetch("/api/config", {
+          method: "POST",
+          body: JSON.stringify({
+            llm_provider: document.getElementById("cfg-provider").value,
+            youtube_api_key: document.getElementById("cfg-yt-key").value,
+            gemini_api_key: document.getElementById("cfg-gemini-key").value,
+            gemini_model: document.getElementById("cfg-gemini-model").value,
+            openai_api_key: document.getElementById("cfg-openai-key").value,
+            openai_base_url: document.getElementById("cfg-openai-base").value,
+            openai_model: document.getElementById("cfg-openai-model").value,
+            ollama_url: document.getElementById("cfg-ollama-url").value,
+            ollama_model: document.getElementById("cfg-ollama-model").value,
+          }),
+        });
+        document.getElementById("cfg-yt-key").value = "";
+        document.getElementById("cfg-gemini-key").value = "";
+        document.getElementById("cfg-openai-key").value = "";
+        await loadConfig();
+        loadDoctor();
+        showBanner("cfg-banner", "Settings saved locally.", "ok");
+      } catch (err) {
+        showBanner("cfg-banner", err.message, "err");
+      }
+    });
+
+    document.getElementById("clear-keys-btn").addEventListener("click", async () => {
+      try {
+        await apiFetch("/api/config", {
+          method: "POST",
+          body: JSON.stringify({
+            clear_youtube_api_key: true,
+            clear_gemini_api_key: true,
+            clear_openai_api_key: true,
+          }),
+        });
+        await loadConfig();
+        loadDoctor();
+        showBanner("cfg-banner", "Saved API keys cleared.", "warn");
+      } catch (err) {
+        showBanner("cfg-banner", err.message, "err");
+      }
+    });
 
     // Handle Android Share-Sheet deep link (?shared_url=...)
     if (SHARED_URL) {
