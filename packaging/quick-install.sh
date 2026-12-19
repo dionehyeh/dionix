@@ -4,7 +4,7 @@ set -euo pipefail
 # Universal source/package installer for Linux (Debian/Ubuntu, Arch/CachyOS, Fedora, openSUSE).
 # Installs dionix (CLI), dionix-gui (GUI), and adds the desktop menu / rofi entry.
 
-REPO_URL="${DIONIX_REPO:-https://github.com/nabil/dionix.git}"
+REPO_URL="${DIONIX_REPO:-https://github.com/dionehyeh/dionix.git}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 find_target() {
