@@ -1,0 +1,1405 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4f4f6" id="meta-theme-color" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <title>Dionix</title>
+  <style>
+    :root,
+    [data-theme="light"] {
+      --bg: #f3f3f5;
+      --surface: #ffffff;
+      --surface-alt: #efeff2;
+      --ink: #0a0a0c;
+      --muted: #71717a;
+      --border: #e4e4e7;
+      --shadow: 0 8px 24px rgba(10, 10, 12, 0.05);
+      --hero-bg: #0a0a0c;
+      --hero-ink: #ffffff;
+      --hero-muted: #a1a1aa;
+      --hero-btn-bg: #ffffff;
+      --hero-btn-ink: #0a0a0c;
+      --pill-bg: #efeff2;
+      --pill-ink: #27272a;
+      --pill-active-bg: #0a0a0c;
+      --pill-active-ink: #ffffff;
+      --track: #e4e4e7;
+      --fill: #0a0a0c;
+      --ok: #15803d;
+      --warn: #b45309;
+      --err: #be123c;
+    }
+
+    [data-theme="dark"] {
+      --bg: #070709;
+      --surface: #121216;
+      --surface-alt: #1b1b21;
+      --ink: #fafafa;
+      --muted: #9898a3;
+      --border: #25252d;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --hero-bg: #fafafa;
+      --hero-ink: #0a0a0c;
+      --hero-muted: #52525b;
+      --hero-btn-bg: #0a0a0c;
+      --hero-btn-ink: #ffffff;
+      --pill-bg: #1b1b21;
+      --pill-ink: #d4d4d8;
+      --pill-active-bg: #ffffff;
+      --pill-active-ink: #0a0a0c;
+      --track: #25252d;
+      --fill: #fafafa;
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --err: #fb7185;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .shell {
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 16px 18px 96px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 760px) {
+      .shell { max-width: 740px; padding: 26px 24px 104px; }
+    }
+
+    /* Onboarding Welcome Overlay (Screen 1) */
+    .welcome {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: #070709;
+      color: #ffffff;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 40px 28px 36px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    .welcome.open { display: flex; }
+    @media (min-width: 580px) {
+      .welcome {
+        inset: 24px auto;
+        left: 50%;
+        transform: translateX(-50%);
+        width: calc(100% - 32px);
+        max-width: 440px;
+        border-radius: 30px;
+        border: 1px solid #232329;
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+      }
+    }
+    .welcome-title {
+      margin: 48px 0 18px;
+      font-size: clamp(2.15rem, 8vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+    }
+    .welcome-outline {
+      color: transparent;
+      -webkit-text-stroke: 1.5px #ffffff;
+    }
+    .welcome-copy {
+      margin: 0;
+      color: #a1a1aa;
+      font-size: 0.96rem;
+      line-height: 1.55;
+      max-width: 320px;
+    }
+    .welcome-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+    .dots { display: flex; gap: 7px; }
+    .dots span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #3f3f46;
+    }
+    .dots span.on { background: #ffffff; }
+    .welcome-btn {
+      width: 100%;
+      border: none;
+      background: #ffffff;
+      color: #0a0a0c;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 15px 20px;
+      border-radius: 16px;
+      cursor: pointer;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .topbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s ease, background 0.2s ease;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .status-dot {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+    .status-dot.warn { background: var(--warn); }
+
+    .theme-pill {
+      height: 42px;
+      padding: 0 13px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow);
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+    .theme-pill svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .greeting {
+      font-size: 1.55rem;
+      font-weight: 750;
+      letter-spacing: -0.025em;
+      margin: 0 0 6px;
+    }
+    .progress-caption {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .progress-caption strong { color: var(--ink); }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--track);
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--fill);
+      border-radius: 999px;
+      width: 18%;
+      transition: width 0.3s ease;
+    }
+
+    .section-head {
+      margin: 0 0 4px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .section-sub {
+      margin: 0 0 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Inverted Hero Card (Screen 2 focal card) */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      background: var(--hero-bg);
+      color: var(--hero-ink);
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+    .hero-art {
+      position: absolute;
+      right: -8px;
+      top: -6px;
+      width: 128px;
+      height: 128px;
+      opacity: 0.36;
+      pointer-events: none;
+    }
+    .hero-kicker {
+      font-size: 0.78rem;
+      color: var(--hero-muted);
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+    .hero-title {
+      font-size: 1.35rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+    }
+    .hero-desc {
+      margin: 0 0 18px;
+      font-size: 0.87rem;
+      color: var(--hero-muted);
+      max-width: 82%;
+      line-height: 1.45;
+    }
+    .hero-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-btn {
+      border: none;
+      border-radius: 13px;
+      padding: 12px 14px;
+      background: var(--hero-btn-bg);
+      color: var(--hero-btn-ink);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .hero-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Tile Grid (Screen 2 "Top themes" vibe) */
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .tile-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .tile {
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      color: var(--ink);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .tile:active { transform: scale(0.97); }
+    .tile-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+    }
+    .tile-icon svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .tile-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      margin-bottom: 3px;
+    }
+    .tile-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Cards & Forms (Screen 3 detail style) */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+    .card-sub {
+      margin: 3px 0 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .badge-square {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--pill-active-bg);
+      color: var(--pill-active-ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .badge-square svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    label {
+      display: block;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 14px 0 7px;
+    }
+    label:first-child { margin-top: 0; }
+
+    input[type="text"], input[type="number"], textarea, select {
+      width: 100%;
+      background: var(--surface-alt);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--ink);
+    }
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      border: 1px solid transparent;
+      background: var(--pill-bg);
+      color: var(--pill-ink);
+      padding: 8px 14px;
+      border-radius: 11px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    .pill.selected {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-ink);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    details.advanced {
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+    details.advanced summary {
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--muted);
+      list-style: none;
+    }
+    details.advanced summary::-webkit-details-marker { display: none; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex: 1;
+      min-width: 140px;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-ink);
+      border-color: var(--pill-active-bg);
+    }
+    .btn-sm {
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      flex: 0 0 auto;
+      min-width: 0;
+    }
+    .btn-danger { color: var(--err); }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .range-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--ink);
+    }
+    .range-row input[type="number"] {
+      width: 76px;
+      text-align: center;
+      padding: 9px 8px;
+    }
+
+    .banner {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .banner.show { display: block; }
+    .banner.ok { color: var(--ok); }
+    .banner.warn { color: var(--warn); }
+    .banner.err { color: var(--err); }
+
+    .list-item {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 15px;
+      padding: 13px 14px;
+      margin-top: 10px;
+    }
+    .pick-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      cursor: pointer;
+    }
+    .pick-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--ink);
+      flex-shrink: 0;
+    }
+    .meta-line {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .tag.ok { color: var(--ok); }
+    .tag.err { color: var(--err); }
+    .tag.warn { color: var(--warn); }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.79rem; }
+
+    /* Bottom Dock */
+    .dock {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      z-index: 30;
+    }
+    .dock-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 6px;
+      border-radius: 14px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .dock-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .dock-btn.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-ink);
+    }
+
+    code {
+      display: inline-block;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 0.78rem;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <!-- First-run beginner welcome screen -->
+  <div id="welcome-screen" class="welcome">
+    <div>
+      <div style="font-size:0.85rem;font-weight:700;letter-spacing:0.08em;opacity:0.7;">DIONIX</div>
+      <h1 class="welcome-title">
+        YOUR<br>
+        <span class="welcome-outline">PERSONAL</span><br>
+        DOWNLOADER
+      </h1>
+      <p class="welcome-copy">
+        Save music, playlists, reels, videos, and pins from across the internet — paste a link or type what you want.
+      </p>
+    </div>
+    <div class="welcome-footer">
+      <div class="dots"><span></span><span></span><span class="on"></span></div>
+      <button id="welcome-start" class="welcome-btn">Start</button>
+    </div>
+  </div>
+
+  <div class="shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-group">
+        <button id="top-left-btn" class="icon-btn" title="Home">
+          <svg id="top-left-icon" viewBox="0 0 24 24"><line x1="4" y1="7" x2="14" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="11" y2="17"/></svg>
+        </button>
+      </div>
+      <div class="topbar-group">
+        <button id="theme-toggle" class="theme-pill" title="Switch Light / Dark mode">
+          <svg id="theme-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+          <span id="theme-label">White</span>
+        </button>
+        <button id="doctor-shortcut" class="icon-btn" title="System Check">
+          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span id="doctor-dot" class="status-dot"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view active">
+      <h1 class="greeting">Ready to save media</h1>
+      <div class="progress-caption">
+        <span id="home-progress-text">No active downloads</span>
+        <strong id="home-progress-count">0 saved</strong>
+      </div>
+      <div class="progress-track"><div id="home-progress-fill" class="progress-fill"></div></div>
+
+      <h2 class="section-head">Quick Download</h2>
+      <p class="section-sub">One app for songs, playlists, reels, and images.</p>
+
+      <div class="hero-card">
+        <svg class="hero-art" viewBox="0 0 140 140" fill="none">
+          <path d="M26 118C42 74 78 44 128 24" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M46 114C56 84 82 60 116 42" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M64 68c16-4 30-16 36-30-14 2-28 12-36 30Z" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M84 86c16 0 30-8 40-20-14 0-28 8-40 20Z" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M44 92c-2-14 4-28 14-38 2 14-4 28-14 38Z" stroke="currentColor" stroke-width="1.3"/>
+        </svg>
+        <div class="hero-kicker">All platforms</div>
+        <h3 class="hero-title">Dionix Studio</h3>
+        <p class="hero-desc">Paste a YouTube, Instagram, Pinterest, or Facebook link — or bulk-fetch songs by vibe.</p>
+        <div class="hero-actions">
+          <button class="hero-btn" data-nav="link">
+            <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            Paste Link
+          </button>
+          <button class="hero-btn" data-nav="bulk">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            Smart Bulk
+          </button>
+        </div>
+      </div>
+
+      <h2 class="section-head">Quick Presets</h2>
+      <p class="section-sub">Tap a starter preset if you're not sure where to begin.</p>
+
+      <div class="tile-grid">
+        <button class="tile" data-preset="party">
+          <div class="tile-icon"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+          <div class="tile-title">Party Songs</div>
+          <div class="tile-meta">20 MP3s · Auto</div>
+        </button>
+        <button class="tile" data-preset="lofi">
+          <div class="tile-icon"><svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></div>
+          <div class="tile-title">Chill Lofi</div>
+          <div class="tile-meta">15 MP3s · YT Music</div>
+        </button>
+        <button class="tile" data-preset="playlist">
+          <div class="tile-icon"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></div>
+          <div class="tile-title">Playlist Rip</div>
+          <div class="tile-meta">Fast parallel MP3</div>
+        </button>
+        <button class="tile" data-preset="social">
+          <div class="tile-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="4"/></svg></div>
+          <div class="tile-title">Insta &amp; FB</div>
+          <div class="tile-meta">Reels, video, posts</div>
+        </button>
+        <button class="tile" data-preset="pinterest">
+          <div class="tile-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>
+          <div class="tile-title">Pinterest</div>
+          <div class="tile-meta">20 images · Search</div>
+        </button>
+        <button class="tile" data-preset="welcome">
+          <div class="tile-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+          <div class="tile-title">Show Guide</div>
+          <div class="tile-meta">Reopen welcome card</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- LINK / URL VIEW -->
+    <section id="view-link" class="view">
+      <div class="card">
+        <div class="card-top">
+          <div>
+            <h2 class="card-title">Paste URL or Playlist</h2>
+            <p class="card-sub">YouTube, YT Music, Instagram, Pinterest, Facebook, SoundCloud, Reddit.</p>
+          </div>
+          <div class="badge-square">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+        </div>
+
+        <label for="url-input">Link(s) — one per line</label>
+        <textarea id="url-input" placeholder="https://music.youtube.com/playlist?list=...&#10;https://www.instagram.com/reel/...&#10;https://www.pinterest.com/pin/..."></textarea>
+
+        <label>What do you want?</label>
+        <div class="pills" id="url-preset-pills">
+          <button type="button" class="pill selected" data-media="video" data-fmt="mp4">MP4 Video</button>
+          <button type="button" class="pill" data-media="audio" data-fmt="mp3">MP3 Music</button>
+          <button type="button" class="pill" data-media="video" data-fmt="best">Best Video</button>
+          <button type="button" class="pill" data-media="image" data-fmt="original">Images</button>
+        </div>
+
+        <details class="advanced">
+          <summary>Advanced options (format, quality, cookies, parallel speed)</summary>
+          <div class="grid-2" style="margin-top:10px;">
+            <div>
+              <label for="url-media">Type</label>
+              <select id="url-media">
+                <option value="video">Video</option>
+                <option value="audio">Audio</option>
+                <option value="image">Image</option>
+              </select>
+            </div>
+            <div>
+              <label for="url-format">Format</label>
+              <select id="url-format"></select>
+            </div>
+            <div>
+              <label for="url-quality">Quality</label>
+              <select id="url-quality">
+                <option value="best">Best available</option>
+                <option value="1080">1080p</option>
+                <option value="720">720p</option>
+                <option value="480">480p</option>
+                <option value="320">320 kbps</option>
+                <option value="192">192 kbps</option>
+                <option value="128">128 kbps</option>
+              </select>
+            </div>
+            <div>
+              <label for="url-jobs">Parallel workers</label>
+              <input id="url-jobs" type="number" min="1" max="16" value="4" />
+            </div>
+            <div>
+              <label for="url-limit">Playlist limit (0 = all)</label>
+              <input id="url-limit" type="number" min="0" value="0" />
+            </div>
+            <div>
+              <label for="url-cookies">Browser cookies</label>
+              <select id="url-cookies">
+                <option value="">None</option>
+                <option value="chrome">Chrome</option>
+                <option value="firefox">Firefox</option>
+                <option value="edge">Edge</option>
+                <option value="brave">Brave</option>
+                <option value="opera">Opera</option>
+              </select>
+            </div>
+          </div>
+        </details>
+
+        <div class="actions">
+          <button id="url-submit" class="btn btn-primary">Download Now</button>
+        </div>
+        <div id="url-banner" class="banner"></div>
+      </div>
+    </section>
+
+    <!-- SMART BULK VIEW -->
+    <section id="view-bulk" class="view">
+      <div class="card">
+        <div class="card-top">
+          <div>
+            <h2 class="card-title">Smart Bulk Search</h2>
+            <p class="card-sub">Describe what you want and how many — auto-ranks and removes duplicates.</p>
+          </div>
+          <div class="badge-square">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          </div>
+        </div>
+
+        <label for="search-query">What do you need?</label>
+        <input id="search-query" type="text" placeholder="party songs, chill lofi, gym phonk, desk setup..." />
+
+        <label for="search-count">How many items?</label>
+        <div class="range-row">
+          <input id="search-count-range" type="range" min="1" max="60" value="15" />
+          <input id="search-count" type="number" min="1" max="100" value="15" />
+        </div>
+
+        <label>Media Type</label>
+        <div class="pills" id="search-media-pills">
+          <button type="button" class="pill selected" data-media="audio">Songs / Audio</button>
+          <button type="button" class="pill" data-media="video">Videos</button>
+          <button type="button" class="pill" data-media="image">Images</button>
+        </div>
+
+        <label>Sources</label>
+        <div class="pills" id="source-chips">
+          <button type="button" class="pill selected" data-source="auto">Auto</button>
+          <button type="button" class="pill" data-source="ytmusic">YT Music</button>
+          <button type="button" class="pill" data-source="yt">YouTube</button>
+          <button type="button" class="pill" data-source="sc">SoundCloud</button>
+          <button type="button" class="pill" data-source="pinterest">Pinterest</button>
+        </div>
+
+        <details class="advanced">
+          <summary>Format, speed &amp; optional AI query expansion</summary>
+          <div class="grid-2" style="margin-top:10px;">
+            <div>
+              <label for="search-format">Format</label>
+              <select id="search-format"></select>
+            </div>
+            <div>
+              <label for="search-jobs">Parallel workers</label>
+              <input id="search-jobs" type="number" min="1" max="16" value="4" />
+            </div>
+            <div>
+              <label for="search-llm">AI Query Expansion</label>
+              <select id="search-llm">
+                <option value="none">Off (Heuristic only)</option>
+                <option value="auto">Auto (Gemini/OpenAI/Ollama)</option>
+                <option value="ollama">Ollama (Local)</option>
+                <option value="gemini">Gemini</option>
+                <option value="openai">OpenAI</option>
+              </select>
+            </div>
+          </div>
+        </details>
+
+        <div class="actions">
+          <button id="search-preview-btn" class="btn">Preview Picks</button>
+          <button id="search-direct-btn" class="btn btn-primary">Download All</button>
+        </div>
+        <div id="search-banner" class="banner"></div>
+      </div>
+
+      <div id="preview-card" class="card" style="display:none;">
+        <div class="row-between">
+          <div>
+            <h3 class="card-title" style="font-size:1.05rem;">Ranked Picks</h3>
+            <p class="card-sub" id="preview-meta"></p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button id="select-all-btn" class="btn btn-sm">All</button>
+            <button id="select-none-btn" class="btn btn-sm">None</button>
+            <button id="download-selected-btn" class="btn btn-primary btn-sm">Download Selected</button>
+          </div>
+        </div>
+        <div id="preview-list"></div>
+      </div>
+    </section>
+
+    <!-- QUEUE & FILES VIEW -->
+    <section id="view-files" class="view">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h2 class="card-title" style="font-size:1.1rem;">Queue</h2>
+            <p class="card-sub" id="output-dir-label"></p>
+          </div>
+          <button id="refresh-queue-btn" class="btn btn-sm">Refresh</button>
+        </div>
+        <div id="jobs-list"><p class="card-sub" style="margin-top:10px;">No jobs yet.</p></div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h2 class="card-title" style="font-size:1.1rem;">Saved Files</h2>
+            <p class="card-sub">Tap Save to store a copy in your device Downloads.</p>
+          </div>
+          <button id="refresh-files-btn" class="btn btn-sm">Refresh</button>
+        </div>
+        <div id="files-list"><p class="card-sub" style="margin-top:10px;">No files yet.</p></div>
+      </div>
+    </section>
+
+    <!-- DOCTOR VIEW -->
+    <section id="view-doctor" class="view">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h2 class="card-title" style="font-size:1.1rem;">System Doctor</h2>
+            <p class="card-sub">Runtime health for yt-dlp, gallery-dl, ffmpeg, and storage.</p>
+          </div>
+          <button id="refresh-doctor-btn" class="btn btn-sm">Re-check</button>
+        </div>
+        <div id="doctor-body"><p class="card-sub" style="margin-top:10px;">Checking...</p></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="dock">
+    <button class="dock-btn active" data-tab="home">
+      <svg viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      Home
+    </button>
+    <button class="dock-btn" data-tab="link">
+      <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      Link
+    </button>
+    <button class="dock-btn" data-tab="bulk">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      Bulk
+    </button>
+    <button class="dock-btn" data-tab="files">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Files
+    </button>
+  </nav>
+
+  <script>
+    const PARAMS = new URLSearchParams(location.search);
+    const TOKEN = PARAMS.get("token") || "";
+    const SHARED_URL = PARAMS.get("shared_url") || "";
+    const FORMATS = {
+      audio: ["mp3", "m4a", "flac", "opus", "wav", "aac", "bestaudio"],
+      video: ["mp4", "mkv", "webm", "best"],
+      image: ["original", "jpg", "png"],
+    };
+    let currentTab = "home";
+    let searchMedia = "audio";
+    let previewCandidates = [];
+
+    // Theme handling (White / Dark)
+    function applyTheme(theme) {
+      const dark = theme === "dark";
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      localStorage.setItem("dionix_theme", dark ? "dark" : "light");
+      document.getElementById("theme-label").textContent = dark ? "Dark" : "White";
+      document.getElementById("meta-theme-color").setAttribute("content", dark ? "#070709" : "#f3f3f5");
+      document.getElementById("theme-icon").innerHTML = dark
+        ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+        : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>';
+      if (window.AndroidBridge && typeof window.AndroidBridge.setTheme === "function") {
+        window.AndroidBridge.setTheme(dark);
+      }
+    }
+
+    const savedTheme = localStorage.getItem("dionix_theme");
+    const systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    applyTheme(savedTheme || (systemDark ? "dark" : "light"));
+
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+    });
+
+    // Welcome onboarding
+    const welcome = document.getElementById("welcome-screen");
+    if (!localStorage.getItem("dionix_onboarded") && !SHARED_URL) {
+      welcome.classList.add("open");
+    }
+    document.getElementById("welcome-start").addEventListener("click", () => {
+      localStorage.setItem("dionix_onboarded", "1");
+      welcome.classList.remove("open");
+    });
+
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    async function apiFetch(url, options = {}) {
+      const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+      if (TOKEN) headers["X-Access-Token"] = TOKEN;
+      const sep = url.includes("?") ? "&" : "?";
+      const full = TOKEN && !options.method ? `${url}${sep}token=${encodeURIComponent(TOKEN)}` : url;
+      const resp = await fetch(full, { ...options, headers });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+      return data;
+    }
+
+    function showBanner(id, msg, kind = "ok") {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = `banner show ${kind}`;
+    }
+
+    function populateFormats(media, selectId) {
+      const sel = document.getElementById(selectId);
+      const list = FORMATS[media] || FORMATS.video;
+      sel.innerHTML = list.map((f) => `<option value="${f}">${f}</option>`).join("");
+    }
+
+    function switchTab(name) {
+      currentTab = name;
+      document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${name}`));
+      document.querySelectorAll(".dock-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+      document.getElementById("top-left-icon").innerHTML = name === "home"
+        ? '<line x1="4" y1="7" x2="14" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="11" y2="17"/>'
+        : '<polyline points="15 18 9 12 15 6"/>';
+      if (name === "files" || name === "home") { loadJobs(); loadFiles(); }
+      if (name === "doctor") { loadDoctor(); }
+    }
+
+    document.getElementById("top-left-btn").addEventListener("click", () => {
+      switchTab(currentTab === "home" ? "files" : "home");
+    });
+    document.getElementById("doctor-shortcut").addEventListener("click", () => switchTab("doctor"));
+    document.querySelectorAll(".dock-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.querySelectorAll("[data-nav]").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.nav)));
+
+    // Quick presets on Home
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = btn.dataset.preset;
+        if (p === "welcome") { welcome.classList.add("open"); return; }
+        if (p === "party" || p === "lofi" || p === "pinterest") {
+          document.getElementById("search-query").value = p === "party" ? "party songs" : p === "lofi" ? "chill lofi beats" : "minimalist desk setup";
+          const count = p === "lofi" ? 15 : 20;
+          document.getElementById("search-count").value = count;
+          document.getElementById("search-count-range").value = count;
+          setSearchMedia(p === "pinterest" ? "image" : "audio");
+          selectSources(p === "lofi" ? ["ytmusic"] : p === "pinterest" ? ["pinterest"] : ["auto"]);
+          switchTab("bulk");
+        } else {
+          setUrlPreset(p === "playlist" ? "audio" : "video", p === "playlist" ? "mp3" : "mp4");
+          switchTab("link");
+          document.getElementById("url-input").focus();
+        }
+      });
+    });
+
+    // URL preset pills sync with advanced selects
+    function setUrlPreset(media, fmt) {
+      document.getElementById("url-media").value = media;
+      populateFormats(media, "url-format");
+      document.getElementById("url-format").value = fmt;
+      document.querySelectorAll("#url-preset-pills .pill").forEach((p) => {
+        p.classList.toggle("selected", p.dataset.media === media && p.dataset.fmt === fmt);
+      });
+    }
+    document.querySelectorAll("#url-preset-pills .pill").forEach((pill) => {
+      pill.addEventListener("click", () => setUrlPreset(pill.dataset.media, pill.dataset.fmt));
+    });
+    document.getElementById("url-media").addEventListener("change", (e) => {
+      populateFormats(e.target.value, "url-format");
+    });
+    populateFormats("video", "url-format");
+    document.getElementById("url-format").value = "mp4";
+
+    // Smart bulk media & source pills
+    function setSearchMedia(media) {
+      searchMedia = media;
+      populateFormats(media, "search-format");
+      document.querySelectorAll("#search-media-pills .pill").forEach((p) => {
+        p.classList.toggle("selected", p.dataset.media === media);
+      });
+    }
+    document.querySelectorAll("#search-media-pills .pill").forEach((pill) => {
+      pill.addEventListener("click", () => setSearchMedia(pill.dataset.media));
+    });
+    populateFormats("audio", "search-format");
+
+    function selectSources(list) {
+      document.querySelectorAll("#source-chips .pill").forEach((p) => {
+        p.classList.toggle("selected", list.includes(p.dataset.source));
+      });
+    }
+    function getSelectedSources() {
+      return [...document.querySelectorAll("#source-chips .pill.selected")].map((el) => el.dataset.source);
+    }
+    document.querySelectorAll("#source-chips .pill").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const src = chip.dataset.source;
+        if (src === "auto") {
+          selectSources(["auto"]);
+        } else {
+          document.querySelector('#source-chips .pill[data-source="auto"]').classList.remove("selected");
+          chip.classList.toggle("selected");
+          if (!getSelectedSources().length) selectSources(["auto"]);
+        }
+      });
+    });
+
+    const rangeEl = document.getElementById("search-count-range");
+    const numEl = document.getElementById("search-count");
+    rangeEl.addEventListener("input", () => { numEl.value = rangeEl.value; });
+    numEl.addEventListener("input", () => { rangeEl.value = Math.min(60, Math.max(1, Number(numEl.value) || 1)); });
+
+    // Submit URL job
+    document.getElementById("url-submit").addEventListener("click", async () => {
+      const urls = document.getElementById("url-input").value.trim();
+      if (!urls) return showBanner("url-banner", "Paste at least one link.", "err");
+      try {
+        const data = await apiFetch("/api/jobs/url", {
+          method: "POST",
+          body: JSON.stringify({
+            urls,
+            media: document.getElementById("url-media").value,
+            format: document.getElementById("url-format").value,
+            quality: document.getElementById("url-quality").value,
+            jobs: Number(document.getElementById("url-jobs").value) || 4,
+            playlist_limit: Number(document.getElementById("url-limit").value) || 0,
+            cookies_from_browser: document.getElementById("url-cookies").value || null,
+          }),
+        });
+        showBanner("url-banner", `Started job ${data.job.id}. Opening Files...`, "ok");
+        setTimeout(() => switchTab("files"), 400);
+      } catch (err) {
+        showBanner("url-banner", err.message, "err");
+      }
+    });
+
+    // Smart Search Preview & Direct
+    function fmtDuration(sec) {
+      if (sec == null || isNaN(sec)) return "";
+      const s = Math.round(sec);
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    }
+    function fmtBytes(bytes) {
+      if (!bytes) return "0 B";
+      const units = ["B", "KB", "MB", "GB"];
+      let n = bytes, i = 0;
+      while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+      return `${n.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+    }
+
+    document.getElementById("search-preview-btn").addEventListener("click", async () => {
+      const query = document.getElementById("search-query").value.trim();
+      if (!query) return showBanner("search-banner", "Type what you want to download.", "err");
+      const btn = document.getElementById("search-preview-btn");
+      btn.disabled = true;
+      btn.textContent = "Searching...";
+      try {
+        const data = await apiFetch("/api/search", {
+          method: "POST",
+          body: JSON.stringify({
+            query,
+            count: Number(numEl.value) || 10,
+            media: searchMedia,
+            sources: getSelectedSources(),
+            llm: document.getElementById("search-llm").value,
+          }),
+        });
+        previewCandidates = data.candidates || [];
+        document.getElementById("preview-card").style.display = "block";
+        document.getElementById("preview-meta").textContent = `Sources: ${(data.sources || []).join(", ")}`;
+        document.getElementById("preview-list").innerHTML = previewCandidates.length
+          ? previewCandidates.map((c, idx) => `
+            <label class="list-item pick-row" style="text-transform:none;letter-spacing:0;color:var(--ink);font-weight:400;margin:10px 0 0;">
+              <input type="checkbox" class="pick-box" data-idx="${idx}" checked />
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:700;">${esc(c.title)}</div>
+                <div class="meta-line">
+                  <span class="tag">${esc(c.source)}</span>
+                  <span>score ${esc(c.score)}</span>
+                  ${c.uploader ? `<span>${esc(c.uploader)}</span>` : ""}
+                  ${c.duration != null ? `<span>${fmtDuration(c.duration)}</span>` : ""}
+                </div>
+              </div>
+            </label>`).join("")
+          : '<p class="card-sub" style="margin-top:10px;">No results found.</p>';
+        showBanner("search-banner", data.warnings?.length ? data.warnings.join(" | ") : `Found ${previewCandidates.length} match(es).`, data.warnings?.length ? "warn" : "ok");
+      } catch (err) {
+        showBanner("search-banner", err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Preview Picks";
+      }
+    });
+
+    document.getElementById("select-all-btn").addEventListener("click", () => {
+      document.querySelectorAll(".pick-box").forEach((b) => { b.checked = true; });
+    });
+    document.getElementById("select-none-btn").addEventListener("click", () => {
+      document.querySelectorAll(".pick-box").forEach((b) => { b.checked = false; });
+    });
+
+    document.getElementById("download-selected-btn").addEventListener("click", async () => {
+      const chosen = [...document.querySelectorAll(".pick-box:checked")].map((b) => previewCandidates[Number(b.dataset.idx)]);
+      if (!chosen.length) return showBanner("search-banner", "Select at least one item.", "err");
+      try {
+        const data = await apiFetch("/api/jobs/search", {
+          method: "POST",
+          body: JSON.stringify({
+            query: document.getElementById("search-query").value.trim(),
+            media: searchMedia,
+            format: document.getElementById("search-format").value,
+            jobs: Number(document.getElementById("search-jobs").value) || 4,
+            items: chosen,
+          }),
+        });
+        showBanner("search-banner", `Queued ${chosen.length} item(s) (${data.job.id}).`, "ok");
+        setTimeout(() => switchTab("files"), 400);
+      } catch (err) {
+        showBanner("search-banner", err.message, "err");
+      }
+    });
+
+    document.getElementById("search-direct-btn").addEventListener("click", async () => {
+      const query = document.getElementById("search-query").value.trim();
+      if (!query) return showBanner("search-banner", "Type what you want to download.", "err");
+      try {
+        const data = await apiFetch("/api/jobs/search", {
+          method: "POST",
+          body: JSON.stringify({
+            query,
+            count: Number(numEl.value) || 10,
+            media: searchMedia,
+            format: document.getElementById("search-format").value,
+            sources: getSelectedSources(),
+            llm: document.getElementById("search-llm").value,
+            jobs: Number(document.getElementById("search-jobs").value) || 4,
+          }),
+        });
+        showBanner("search-banner", `Started bulk job ${data.job.id}.`, "ok");
+        setTimeout(() => switchTab("files"), 400);
+      } catch (err) {
+        showBanner("search-banner", err.message, "err");
+      }
+    });
+
+    async function cancelJob(id) {
+      await apiFetch(`/api/jobs/${encodeURIComponent(id)}/cancel`, { method: "POST", body: "{}" });
+      loadJobs();
+    }
+
+    async function loadJobs() {
+      try {
+        const data = await apiFetch("/api/jobs");
+        const jobs = data.jobs || [];
+        const active = jobs.find((j) => j.status === "running" || j.status === "queued");
+        const totalOk = jobs.reduce((acc, j) => acc + (j.succeeded || 0), 0);
+        document.getElementById("home-progress-count").textContent = `${totalOk} saved`;
+        if (active) {
+          const pct = active.total > 0 ? Math.round((active.done / active.total) * 100) : (active.current_percent || 20);
+          document.getElementById("home-progress-text").textContent = `Running: ${active.done}/${active.total || "?"} (${active.label})`;
+          document.getElementById("home-progress-fill").style.width = `${Math.max(8, Math.min(100, pct))}%`;
+        } else {
+          document.getElementById("home-progress-text").textContent = jobs.length ? "All queued jobs complete" : "No active downloads";
+          document.getElementById("home-progress-fill").style.width = jobs.length ? "100%" : "18%";
+        }
+
+        const el = document.getElementById("jobs-list");
+        if (!jobs.length) {
+          el.innerHTML = '<p class="card-sub" style="margin-top:10px;">No jobs yet.</p>';
+          return;
+        }
+        el.innerHTML = jobs.map((j) => {
+          const cls = j.status === "done" ? "ok" : j.status === "error" ? "err" : j.status === "running" ? "" : "warn";
+          const pct = j.total > 0 ? Math.min(100, Math.round((j.done / j.total) * 100)) : (j.current_percent || 0);
+          const canCancel = j.status === "running" || j.status === "queued";
+          return `
+            <div class="list-item">
+              <div class="row-between">
+                <div><strong>${esc(j.label)}</strong> <span class="tag ${cls}">${esc(j.status)}</span></div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <span class="mono">${j.done}/${j.total || "?"}</span>
+                  ${canCancel ? `<button class="btn btn-sm btn-danger" onclick="cancelJob('${esc(j.id)}')">Cancel</button>` : ""}
+                </div>
+              </div>
+              <div class="meta-line">
+                <span>OK: ${j.succeeded}</span>
+                <span>Skipped: ${j.skipped}</span>
+                <span>Failed: ${j.failed}</span>
+                ${j.current_title ? `<span>Now: ${esc(j.current_title)}</span>` : ""}
+              </div>
+              ${j.error ? `<div style="color:var(--err);font-size:0.82rem;margin-top:6px;">${esc(j.error)}</div>` : ""}
+              ${j.warnings?.length ? `<div style="color:var(--warn);font-size:0.8rem;margin-top:6px;">${esc(j.warnings.join(" | "))}</div>` : ""}
+              <div class="progress-track" style="margin:10px 0 0;"><div class="progress-fill" style="width:${pct}%"></div></div>
+            </div>`;
+        }).join("");
+      } catch {}
+    }
+
+    async function loadFiles() {
+      try {
+        const data = await apiFetch("/api/files");
+        const el = document.getElementById("files-list");
+        const files = data.files || [];
+        document.getElementById("output-dir-label").textContent = `Folder: ${data.output_dir}`;
+        if (!files.length) {
+          el.innerHTML = '<p class="card-sub" style="margin-top:10px;">No saved files yet.</p>';
+          return;
+        }
+        el.innerHTML = files.map((f) => {
+          const href = TOKEN ? `${f.url}?token=${encodeURIComponent(TOKEN)}` : f.url;
+          return `
+            <div class="list-item row-between">
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(f.name)}</div>
+                <div class="meta-line"><span>${fmtBytes(f.size)}</span><span class="mono">${esc(f.path)}</span></div>
+              </div>
+              <a class="btn btn-sm btn-primary" href="${esc(href)}" download>Save</a>
+            </div>`;
+        }).join("");
+      } catch {}
+    }
+
+    async function loadDoctor() {
+      const body = document.getElementById("doctor-body");
+      try {
+        const d = await apiFetch("/api/doctor");
+        document.getElementById("doctor-dot").classList.toggle("warn", !d.all_ok);
+        const checks = (d.checks || []).map((c) => `
+          <div class="list-item row-between">
+            <div>
+              <strong>${esc(c.name)}</strong>
+              ${c.version ? `<span class="card-sub" style="display:inline;margin-left:6px;">${esc(c.version)}</span>` : ""}
+              ${!c.ok ? `<div class="card-sub" style="color:var(--warn);">${esc(c.hint)}</div>` : ""}
+            </div>
+            <span class="tag ${c.ok ? "ok" : "err"}">${c.ok ? "OK" : "MISSING"}</span>
+          </div>`).join("");
+        const hints = d.ffmpeg_hints && Object.keys(d.ffmpeg_hints).length
+          ? '<div style="margin-top:14px;"><div style="font-weight:700;margin-bottom:6px;">Install ffmpeg</div>' +
+            Object.entries(d.ffmpeg_hints).map(([k, v]) => `<div style="margin:6px 0;"><strong style="font-size:0.84rem;">${esc(k)}</strong><br><code>${esc(v)}</code></div>`).join("") +
+            '</div>'
+          : "";
+        body.innerHTML = `<p class="card-sub" style="margin-top:10px;">OS: ${esc(d.os)} · Output: <span class="mono">${esc(d.output_dir)}</span></p>${checks}${hints}`;
+      } catch (err) {
+        body.innerHTML = `<p class="card-sub" style="color:var(--err);">${esc(err.message)}</p>`;
+      }
+    }
+
+    document.getElementById("refresh-queue-btn").addEventListener("click", () => { loadJobs(); loadFiles(); });
+    document.getElementById("refresh-files-btn").addEventListener("click", loadFiles);
+    document.getElementById("refresh-doctor-btn").addEventListener("click", loadDoctor);
+
+    // Handle Android Share-Sheet deep link (?shared_url=...)
+    if (SHARED_URL) {
+      document.getElementById("url-input").value = SHARED_URL;
+      switchTab("link");
+    }
+
+    loadJobs();
+    loadDoctor();
+    setInterval(() => {
+      if (currentTab === "files" || currentTab === "home") {
+        loadJobs();
+        if (currentTab === "files") loadFiles();
+      }
+    }, 2500);
+  </script>
+</body>
+</html>

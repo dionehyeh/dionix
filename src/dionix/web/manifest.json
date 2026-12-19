@@ -1,0 +1,16 @@
+{
+  "name": "Dionix",
+  "short_name": "Dionix",
+  "description": "Unified bulk media downloader for YouTube, YouTube Music, Instagram, Pinterest, Facebook, and SoundCloud.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0e14",
+  "theme_color": "#111827",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

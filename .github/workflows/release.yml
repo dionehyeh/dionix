@@ -1,0 +1,83 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - run: python -m unittest discover -s tests -v
+
+  build-linux:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e . pyinstaller
+      - run: pyinstaller --noconfirm packaging/dionix.spec
+      - run: |
+          cp packaging/install.sh dist/dionix/install.sh
+          chmod +x dist/dionix/install.sh
+          tar -C dist -czf dist/dionix-linux-x86_64.tar.gz dionix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dionix-linux-x86_64
+          path: dist/dionix-linux-x86_64.tar.gz
+
+  build-windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e . pyinstaller
+      - run: pyinstaller --noconfirm packaging/dionix.spec
+      - shell: pwsh
+        run: Compress-Archive -Path dist/dionix -DestinationPath dist/dionix-windows-x86_64-portable.zip
+      - shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" packaging/dionix.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dionix-windows-x86_64
+          path: |
+            dist/dionix-windows-x86_64-portable.zip
+            dist/dionix-setup.exe
+
+  build-android:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - name: Build Android APK (Chaquopy + embedded dionix core)
+        working-directory: android
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dionix-android-apk
+          path: android/app/build/outputs/apk/debug/*.apk

@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dionix"
+version = "0.2.0"
+description = "Unified CLI, desktop GUI, and Android media downloader powered by yt-dlp and gallery-dl."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "yt-dlp>=2024.11.0",
+    "gallery-dl>=1.27.0",
+]
+
+[project.scripts]
+dionix = "dionix.cli:main"
+
+[project.gui-scripts]
+dionix-gui = "dionix.gui:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dionix"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/dionix/web" = "dionix/web"

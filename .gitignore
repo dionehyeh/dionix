@@ -1,0 +1,15 @@
+.projectmem/events.jsonl
+.projectmem/watch.pid
+.projectmem/watch.log
+.projectmem/structure.json
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+releases/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
