@@ -4,10 +4,9 @@ from __future__ import annotations
 
 import json
 import math
+import random
 import re
-import shutil
-import subprocess
-import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -16,7 +15,8 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from .config import get_setting
-from .doctor import ensure_ca_bundle, has_gallery_dl
+from .doctor import detect_js_runtimes, ensure_ca_bundle, format_error, has_gallery_dl, has_ytdlp_ejs
+from .downloader import gallery_dl_session, is_rate_limit_error
 from .router import normalize_sources
 
 _NOISE_TAGS = re.compile(
@@ -77,15 +77,6 @@ class SearchResponse:
             "warnings": self.warnings,
             "candidates": [c.to_dict() for c in self.candidates],
         }
-
-
-def format_error(exc: Exception) -> str:
-    """Unwrap yt-dlp NoSupportingHandlers so real transport/SSL errors are visible."""
-    unexpected = getattr(exc, "unexpected_errors", None)
-    if unexpected:
-        details = "; ".join(f"{type(err).__name__}: {err}" for err in unexpected[:3])
-        return f"{exc} [{details}]"
-    return str(exc)
 
 
 def normalize_title(title: str) -> str:
@@ -339,7 +330,18 @@ def _search_ytdlp(source: str, query: str, limit: int) -> list[Candidate]:
     else:
         spec = f"ytsearch{limit}:{query}"
 
-    opts = {"quiet": True, "no_warnings": True, "extract_flat": "in_playlist", "skip_download": True, "socket_timeout": 20}
+    opts: dict[str, Any] = {
+        "quiet": True,
+        "no_warnings": True,
+        "extract_flat": "in_playlist",
+        "skip_download": True,
+        "socket_timeout": 25,
+    }
+    runtimes = detect_js_runtimes()
+    if runtimes:
+        opts["js_runtimes"] = runtimes
+    if not has_ytdlp_ejs():
+        opts["remote_components"] = ["ejs:github"]
     with yt_dlp.YoutubeDL(opts) as ydl:
         info = ydl.extract_info(spec, download=False)
 
@@ -355,6 +357,10 @@ def _search_ytdlp(source: str, query: str, limit: int) -> list[Candidate]:
             url = f"https://www.youtube.com/watch?v={vid_id}"
         if not url:
             continue
+        thumbs = e.get("thumbnails") or []
+        thumb = e.get("thumbnail") or (thumbs[-1].get("url") if thumbs and isinstance(thumbs[-1], dict) else None)
+        if not thumb and vid_id and source in ("yt", "ytmusic"):
+            thumb = f"https://i.ytimg.com/vi/{vid_id}/mqdefault.jpg"
         items.append(Candidate(
             id=vid_id or url,
             title=str(e.get("title") or url),
@@ -363,6 +369,7 @@ def _search_ytdlp(source: str, query: str, limit: int) -> list[Candidate]:
             uploader=str(e.get("uploader") or e.get("channel") or ""),
             duration=float(e["duration"]) if e.get("duration") is not None else None,
             view_count=int(e["view_count"]) if e.get("view_count") is not None else None,
+            thumbnail=str(thumb) if thumb else None,
         ))
     return items
 
@@ -373,26 +380,33 @@ def _search_youtube_or_ytdlp(source: str, query: str, limit: int, yt_api_key: st
             return _search_youtube_api(source, query, limit, yt_api_key)
         except Exception:
             pass
-    return _search_ytdlp(source, query, limit)
+    for attempt in range(2):
+        try:
+            return _search_ytdlp(source, query, limit)
+        except Exception as exc:
+            if attempt == 0 and is_rate_limit_error(format_error(exc)):
+                time.sleep(1.5 + random.uniform(0.2, 0.8))
+                continue
+            raise
+    return []
 
 
 def _search_pinterest(query: str, limit: int) -> list[Candidate]:
     if not has_gallery_dl():
         raise RuntimeError("gallery-dl not installed. Run: pip install -U gallery-dl")
-    exe = shutil.which("gallery-dl")
+    ensure_ca_bundle()
+    import gallery_dl.job as gjob
+
     url = f"https://www.pinterest.com/search/pins/?q={urllib.parse.quote_plus(query)}"
-    cmd = ([exe] if exe else [sys.executable, "-m", "gallery_dl"]) + ["--range", f"1-{limit}", "--dump-json", url]
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=45, check=False)
-    if proc.returncode != 0 and not proc.stdout.strip():
-        err = (proc.stderr or "").strip().splitlines()
-        raise RuntimeError(err[-1] if err else "Pinterest search failed.")
-    try:
-        rows = json.loads(proc.stdout)
-    except json.JSONDecodeError:
-        return []
+    with gallery_dl_session(limit=limit):
+        job = gjob.DataJob(url, file=None, ensure_ascii=False)
+        job.run()
+    if job.exception is not None and not job.data:
+        raise RuntimeError(format_error(job.exception))
+    rows = job.data
     out: list[Candidate] = []
     for row in rows if isinstance(rows, list) else []:
-        if not isinstance(row, list) or len(row) < 2:
+        if not isinstance(row, (list, tuple)) or len(row) < 2:
             continue
         meta = row[2] if len(row) >= 3 and isinstance(row[2], dict) else (row[1] if isinstance(row[1], dict) else {})
         img_url = row[1] if isinstance(row[1], str) and row[1].startswith("http") else meta.get("url") or meta.get("image")

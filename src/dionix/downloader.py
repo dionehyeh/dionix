@@ -1,20 +1,23 @@
-"""Concurrent download engine wrapping yt-dlp and gallery-dl."""
+"""Concurrent download engine wrapping yt-dlp and in-process gallery-dl."""
 
 from __future__ import annotations
 
-import shutil
-import subprocess
-import sys
+import random
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Iterator
 
-from .doctor import ensure_ca_bundle, ffmpeg_bin, has_gallery_dl
+from .doctor import detect_js_runtimes, ensure_ca_bundle, ffmpeg_bin, format_error, has_gallery_dl, has_ytdlp_ejs
 from .router import AUDIO_FORMATS, IMAGE_FORMATS, infer_media, route_url
 
 ProgressCallback = Callable[[dict[str, Any]], None]
+
+# gallery-dl uses a module-global config dict; serialize access across worker threads.
+_GALLERY_LOCK = threading.Lock()
 
 
 @dataclass
@@ -33,6 +36,10 @@ class DownloadOptions:
     playlist_limit: int | None = None
     subfolder_by_source: bool = False
     rate_limit: str | None = None
+    single: bool = False
+    safe_mode: bool = False
+    proxy: str | None = None
+    sleep_interval: float = 0.0
 
 
 @dataclass
@@ -54,6 +61,27 @@ class BatchResult:
     cancelled: int
     warnings: list[str] = field(default_factory=list)
     items: list[ItemResult] = field(default_factory=list)
+
+
+class _WarningLogger:
+    """Capture actionable yt-dlp warnings silently without polluting stdout/stderr."""
+
+    def __init__(self) -> None:
+        self.warnings: list[str] = []
+
+    def debug(self, msg: str) -> None:
+        return
+
+    def info(self, msg: str) -> None:
+        return
+
+    def warning(self, msg: str) -> None:
+        text = str(msg).strip()
+        if text and text not in self.warnings:
+            self.warnings.append(text)
+
+    def error(self, msg: str) -> None:
+        return
 
 
 def _archive_path(opts: DownloadOptions) -> Path | None:
@@ -82,8 +110,104 @@ def _is_no_video_error(err: str) -> bool:
     )
 
 
+def is_rate_limit_error(err: str) -> bool:
+    low = err.lower()
+    return any(
+        needle in low
+        for needle in (
+            "http error 429",
+            "too many requests",
+            "rate limit",
+            "ratelimit",
+            "http error 503",
+            "service unavailable",
+            "sign in to confirm",
+            "not a bot",
+            "temporarily unavailable",
+        )
+    )
+
+
+def _is_youtube_403_error(url: str, err: str) -> bool:
+    low = err.lower()
+    return ("youtube." in url.lower() or "youtu.be" in url.lower()) and (
+        "403" in low or "forbidden" in low
+    )
+
+
 def _safe_folder_name(name: str) -> str:
     return "".join(ch for ch in name if ch not in '<>:"/\\|?*').strip()[:80]
+
+
+def _wait_backoff(attempt: int, cancel_event: threading.Event | None) -> bool:
+    """Sleep with exponential backoff + jitter. Return False if cancelled."""
+    delay = min(18.0, (2.0 ** attempt) + random.uniform(0.3, 1.4))
+    if cancel_event:
+        return not cancel_event.wait(delay)
+    time.sleep(delay)
+    return True
+
+
+def _apply_js_runtime_opts(ydl_opts: dict[str, Any]) -> bool:
+    """Attach detected JS runtimes (deno/node/bun/quickjs) and EJS solver fallback."""
+    runtimes = detect_js_runtimes()
+    if runtimes:
+        ydl_opts["js_runtimes"] = runtimes
+    if not has_ytdlp_ejs():
+        ydl_opts["remote_components"] = ["ejs:github"]
+    return bool(runtimes)
+
+
+def _parse_gallery_cookies_browser(spec: str) -> list[str | None]:
+    browser, _, profile = spec.partition(":")
+    browser, _, keyring = browser.partition("+")
+    browser, _, domain = browser.partition("/")
+    if profile.startswith(":"):
+        container, profile = profile[1:], ""
+    else:
+        profile, _, container = profile.partition(":")
+    return [browser, profile or None, keyring or None, container or None, domain or None]
+
+
+@contextmanager
+def gallery_dl_session(
+    *,
+    output_dir: Path | None = None,
+    archive_file: Path | None = None,
+    limit: int | None = None,
+    cookies_file: str | None = None,
+    cookies_from_browser: str | None = None,
+    proxy: str | None = None,
+    sleep_seconds: float | None = None,
+) -> Iterator[Any]:
+    """Configure gallery-dl in-process under a lock (safe in PyInstaller and Android/Chaquopy)."""
+    import gallery_dl.config as gconfig
+
+    with _GALLERY_LOCK:
+        gconfig.clear()
+        try:
+            gconfig.set(("output",), "mode", "null")
+            gconfig.set(("output",), "progress", False)
+            gconfig.set(("extractor",), "retries", 4)
+            if output_dir is not None:
+                gconfig.setg("base-directory", str(output_dir))
+                gconfig.setg("directory", ())
+            if archive_file is not None:
+                archive_file.parent.mkdir(parents=True, exist_ok=True)
+                gconfig.setg("archive", str(archive_file))
+            if limit and limit > 0:
+                gconfig.setg("file-range", f"1-{limit}")
+            if cookies_file:
+                gconfig.setg("cookies", cookies_file)
+            elif cookies_from_browser:
+                gconfig.setg("cookies", _parse_gallery_cookies_browser(cookies_from_browser))
+            if proxy:
+                gconfig.setg("proxy", proxy)
+            if sleep_seconds and sleep_seconds > 0:
+                gconfig.setg("sleep", float(sleep_seconds))
+            yield gconfig
+        finally:
+            gconfig.clear()
 
 
 def build_ytdlp_options(
@@ -91,8 +215,10 @@ def build_ytdlp_options(
     *,
     ffmpeg_available: bool | None = None,
     progress_hook: Callable[[dict[str, Any]], None] | None = None,
+    js_runtimes_override: dict[str, dict[str, str]] | None = None,
+    player_client: list[str] | None = None,
 ) -> tuple[dict[str, Any], list[str]]:
-    """Build yt-dlp options dict plus warnings when ffmpeg is unavailable."""
+    """Build yt-dlp options dict plus warnings when ffmpeg/JS runtime is unavailable."""
     ff_path = ffmpeg_bin()
     ff_ok = bool(ff_path) if ffmpeg_available is None else ffmpeg_available
     fmt = opts.fmt.strip().lower()
@@ -104,10 +230,11 @@ def build_ytdlp_options(
         "quiet": True,
         "no_warnings": True,
         "noprogress": True,
-        "concurrent_fragment_downloads": 4,
-        "retries": 3,
-        "fragment_retries": 3,
-        "socket_timeout": 20,
+        "concurrent_fragment_downloads": 2 if opts.safe_mode else 4,
+        "retries": 5 if opts.safe_mode else 3,
+        "fragment_retries": 5 if opts.safe_mode else 3,
+        "extractor_retries": 3 if opts.safe_mode else 2,
+        "socket_timeout": 25,
         "windowsfilenames": True,
         "overwrites": False,
         "continuedl": True,
@@ -115,11 +242,39 @@ def build_ytdlp_options(
     if ff_path and ff_ok:
         ydl_opts["ffmpeg_location"] = ff_path
 
+    if js_runtimes_override is not None:
+        if js_runtimes_override:
+            ydl_opts["js_runtimes"] = js_runtimes_override
+        if not has_ytdlp_ejs():
+            ydl_opts["remote_components"] = ["ejs:github"]
+    else:
+        _apply_js_runtime_opts(ydl_opts)
+
+    if player_client:
+        ydl_opts.setdefault("extractor_args", {}).setdefault("youtube", {})["player_client"] = player_client
+
+    if opts.single:
+        ydl_opts["noplaylist"] = True
+    if opts.proxy:
+        ydl_opts["proxy"] = opts.proxy
+    if opts.safe_mode:
+        base_sleep = max(1.5, opts.sleep_interval or 2.0)
+        ydl_opts["sleep_interval"] = base_sleep
+        ydl_opts["max_sleep_interval"] = base_sleep + 3.0
+        ydl_opts["sleep_interval_requests"] = 1.5
+        ydl_opts["retry_sleep_functions"] = {
+            "http": lambda n: min(20.0, 1.5 * (2 ** n)),
+            "fragment": lambda n: min(15.0, 1.2 * (2 ** n)),
+        }
+    elif opts.sleep_interval and opts.sleep_interval > 0:
+        ydl_opts["sleep_interval"] = float(opts.sleep_interval)
+        ydl_opts["max_sleep_interval"] = float(opts.sleep_interval) + 1.0
+
     archive = _archive_path(opts)
     if archive is not None:
         archive.parent.mkdir(parents=True, exist_ok=True)
         ydl_opts["download_archive"] = str(archive)
-    if opts.playlist_limit and opts.playlist_limit > 0:
+    if opts.playlist_limit and opts.playlist_limit > 0 and not opts.single:
         ydl_opts["playlistend"] = opts.playlist_limit
     if opts.cookies_file:
         ydl_opts["cookiefile"] = opts.cookies_file
@@ -181,34 +336,73 @@ def _run_gallery_dl(
 
     ensure_ca_bundle()
     opts.output_dir.mkdir(parents=True, exist_ok=True)
-    exe = shutil.which("gallery-dl")
-    cmd = ([exe] if exe else [sys.executable, "-m", "gallery_dl"]) + ["--directory", str(opts.output_dir)]
-    if archive := _archive_path(opts):
-        cmd += ["--download-archive", str(archive.with_suffix(".gallery.sqlite3"))]
-    if opts.playlist_limit and opts.playlist_limit > 0:
-        cmd += ["--range", f"1-{opts.playlist_limit}"]
-    if opts.cookies_file:
-        cmd += ["--cookies", opts.cookies_file]
-    elif opts.cookies_from_browser:
-        cmd += ["--cookies-from-browser", opts.cookies_from_browser]
-    cmd.append(url)
-
     if on_progress:
         on_progress({"stage": "downloading", "engine": "gallery-dl", "url": url, "title": url})
-    try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=600, check=False)
-    except (OSError, subprocess.SubprocessError) as exc:
-        return ItemResult(url, url, "gallery-dl", "error", error=str(exc))
 
-    if proc.returncode != 0:
-        err_lines = (proc.stderr or proc.stdout).strip().splitlines()
-        return ItemResult(url, url, "gallery-dl", "error", error=err_lines[-1] if err_lines else f"exit {proc.returncode}")
+    archive = _archive_path(opts)
+    archive_file = archive.with_suffix(".gallery.sqlite3") if archive else None
+    sleep_sec = max(1.5, opts.sleep_interval) if opts.safe_mode else (opts.sleep_interval or None)
 
-    lines = [ln.strip() for ln in proc.stdout.splitlines() if ln.strip()]
-    saved = lines[-1] if lines else None
-    skipped = bool(saved and saved.startswith("#"))
-    clean_path = saved.lstrip("# ").strip() if saved else None
-    return ItemResult(url, Path(clean_path).name if clean_path else url, "gallery-dl", "skipped" if skipped else "ok", file_path=clean_path)
+    for attempt in range(3):
+        if cancel_event and cancel_event.is_set():
+            return ItemResult(url, url, "gallery-dl", "cancelled")
+
+        saved_paths: list[str] = []
+        skipped_paths: list[str] = []
+        try:
+            import gallery_dl.job as gjob
+
+            class _CaptureOutput:
+                def start(self, path: str) -> None:
+                    return
+
+                def progress(self, *_args: Any) -> None:
+                    return
+
+                def success(self, path: str) -> None:
+                    saved_paths.append(str(path))
+
+                def skip(self, path: str) -> None:
+                    skipped_paths.append(str(path))
+
+            with gallery_dl_session(
+                output_dir=opts.output_dir,
+                archive_file=archive_file,
+                limit=1 if opts.single else opts.playlist_limit,
+                cookies_file=opts.cookies_file,
+                cookies_from_browser=opts.cookies_from_browser,
+                proxy=opts.proxy,
+                sleep_seconds=sleep_sec,
+            ):
+                job = gjob.DownloadJob(url)
+                job.out = _CaptureOutput()
+                status = job.run()
+        except Exception as exc:
+            err = format_error(exc)
+            if attempt < 2 and is_rate_limit_error(err):
+                if on_progress:
+                    on_progress({"stage": "info", "url": url, "message": "Rate limited by host; backing off..."})
+                if not _wait_backoff(attempt, cancel_event):
+                    return ItemResult(url, url, "gallery-dl", "cancelled")
+                continue
+            return ItemResult(url, url, "gallery-dl", "error", error=err)
+
+        if saved_paths:
+            last = saved_paths[-1]
+            return ItemResult(url, Path(last).name, "gallery-dl", "ok", file_path=last)
+        if skipped_paths:
+            last = skipped_paths[-1]
+            return ItemResult(url, Path(last).name, "gallery-dl", "skipped", file_path=last)
+        if status == 0:
+            return ItemResult(url, url, "gallery-dl", "skipped")
+        err = f"gallery-dl failed (status {status})"
+        if attempt < 2 and opts.safe_mode:
+            if not _wait_backoff(attempt, cancel_event):
+                return ItemResult(url, url, "gallery-dl", "cancelled")
+            continue
+        return ItemResult(url, url, "gallery-dl", "error", error=err)
+
+    return ItemResult(url, url, "gallery-dl", "error", error="gallery-dl failed after retries.")
 
 
 def _run_ytdlp(
@@ -230,6 +424,7 @@ def _run_ytdlp(
     ensure_ca_bundle()
     opts.output_dir.mkdir(parents=True, exist_ok=True)
     last_file: list[str] = []
+    collected_warnings: list[str] = []
 
     def hook(data: dict[str, Any]) -> None:
         if cancel_event and cancel_event.is_set():
@@ -250,21 +445,61 @@ def _run_ytdlp(
                 "total": total,
             })
 
-    ydl_opts, warnings = build_ytdlp_options(opts, progress_hook=hook)
-    try:
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            info = ydl.extract_info(url, download=True)
-            if info is None:
-                return ItemResult(url, title_hint or url, "yt-dlp", "skipped"), warnings
-            requested = info.get("requested_downloads") or []
-            filepath = (
-                requested[0].get("filepath") if requested else None
-            ) or (last_file[-1] if last_file else ydl.prepare_filename(info))
-            return ItemResult(url, info.get("title") or title_hint or url, "yt-dlp", "ok", file_path=filepath), warnings
-    except yt_dlp.utils.DownloadCancelled:
-        return ItemResult(url, title_hint or url, "yt-dlp", "cancelled"), warnings
-    except Exception as exc:
-        return ItemResult(url, title_hint or url, "yt-dlp", "error", error=str(exc)), warnings
+    player_fallbacks: list[list[str] | None] = [None]
+    max_attempts = 3 if opts.safe_mode else 2
+    last_error = ""
+
+    for attempt in range(max_attempts):
+        if cancel_event and cancel_event.is_set():
+            return ItemResult(url, title_hint or url, "yt-dlp", "cancelled"), collected_warnings
+        client = player_fallbacks[min(attempt, len(player_fallbacks) - 1)]
+        logger = _WarningLogger()
+        ydl_opts, warnings = build_ytdlp_options(opts, progress_hook=hook, player_client=client)
+        ydl_opts["logger"] = logger
+        ydl_opts["no_warnings"] = False
+        for w in warnings:
+            if w not in collected_warnings:
+                collected_warnings.append(w)
+        try:
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                info = ydl.extract_info(url, download=True)
+                if info is None:
+                    return ItemResult(url, title_hint or url, "yt-dlp", "skipped"), collected_warnings
+                requested = info.get("requested_downloads") or []
+                filepath = (
+                    requested[0].get("filepath") if requested else None
+                ) or (last_file[-1] if last_file else ydl.prepare_filename(info))
+                return ItemResult(url, info.get("title") or title_hint or url, "yt-dlp", "ok", file_path=filepath), collected_warnings
+        except yt_dlp.utils.DownloadCancelled:
+            return ItemResult(url, title_hint or url, "yt-dlp", "cancelled"), collected_warnings
+        except Exception as exc:
+            last_error = format_error(exc)
+            for w in logger.warnings:
+                if any(k in w.lower() for k in ("javascript runtime", "js runtime", "403", "429", "rate", "bot", "sabr")):
+                    if w not in collected_warnings:
+                        collected_warnings.append(w)
+            can_retry = attempt + 1 < max_attempts
+            if can_retry and is_rate_limit_error(last_error):
+                msg = "Rate limited (429/bot-check); backing off and retrying. Tip: enable Safe Mode or add cookies."
+                if msg not in collected_warnings:
+                    collected_warnings.append(msg)
+                if on_progress:
+                    on_progress({"stage": "info", "url": url, "message": msg})
+                if not _wait_backoff(attempt, cancel_event):
+                    return ItemResult(url, title_hint or url, "yt-dlp", "cancelled"), collected_warnings
+                continue
+            if can_retry and _is_youtube_403_error(url, last_error):
+                if not detect_js_runtimes():
+                    hint = "No JS runtime (deno/node) found — install Deno or Node.js to fix YouTube 403 errors."
+                    if hint not in collected_warnings:
+                        collected_warnings.append(hint)
+                player_fallbacks.append(["web_safari", "mweb"])
+                if not _wait_backoff(attempt, cancel_event):
+                    return ItemResult(url, title_hint or url, "yt-dlp", "cancelled"), collected_warnings
+                continue
+            break
+
+    return ItemResult(url, title_hint or url, "yt-dlp", "error", error=last_error), collected_warnings
 
 
 def expand_playlist(url: str, opts: DownloadOptions) -> tuple[str | None, list[dict[str, str]]]:
@@ -272,9 +507,19 @@ def expand_playlist(url: str, opts: DownloadOptions) -> tuple[str | None, list[d
         import yt_dlp
     except ImportError:
         return None, []
-    cfg: dict[str, Any] = {"quiet": True, "no_warnings": True, "extract_flat": "in_playlist", "skip_download": True, "socket_timeout": 20}
+    ensure_ca_bundle()
+    cfg: dict[str, Any] = {
+        "quiet": True,
+        "no_warnings": True,
+        "extract_flat": "in_playlist",
+        "skip_download": True,
+        "socket_timeout": 25,
+    }
+    _apply_js_runtime_opts(cfg)
     if opts.playlist_limit and opts.playlist_limit > 0:
         cfg["playlistend"] = opts.playlist_limit
+    if opts.proxy:
+        cfg["proxy"] = opts.proxy
     if opts.cookies_file:
         cfg["cookiefile"] = opts.cookies_file
     elif opts.cookies_from_browser:
@@ -296,6 +541,159 @@ def expand_playlist(url: str, opts: DownloadOptions) -> tuple[str | None, list[d
         if item_url:
             entries.append({"url": item_url, "title": entry.get("title") or item_url})
     return info.get("title") or "playlist", entries
+
+
+def _preview_gallery(url: str, route_platform: str, opts: DownloadOptions) -> dict[str, Any]:
+    if not has_gallery_dl():
+        raise RuntimeError("gallery-dl not installed. Run: pip install -U gallery-dl")
+    import gallery_dl.job as gjob
+
+    with gallery_dl_session(
+        limit=6,
+        cookies_file=opts.cookies_file,
+        cookies_from_browser=opts.cookies_from_browser,
+        proxy=opts.proxy,
+    ):
+        job = gjob.DataJob(url, file=None, ensure_ascii=False)
+        job.run()
+
+    if job.exception is not None and not job.data:
+        raise RuntimeError(format_error(job.exception))
+
+    thumbs: list[str] = []
+    title = ""
+    uploader = ""
+    for row in job.data or []:
+        if not isinstance(row, (list, tuple)) or len(row) < 2:
+            continue
+        meta = row[2] if len(row) >= 3 and isinstance(row[2], dict) else (row[1] if isinstance(row[1], dict) else {})
+        img_url = row[1] if isinstance(row[1], str) and row[1].startswith("http") else meta.get("url") or meta.get("image")
+        if img_url and img_url not in thumbs:
+            thumbs.append(str(img_url))
+        if not title:
+            title = str(meta.get("title") or meta.get("description") or "").strip()[:120]
+        if not uploader:
+            pinner = meta.get("pinner") if isinstance(meta.get("pinner"), dict) else {}
+            uploader = str(pinner.get("username") or meta.get("username") or meta.get("author") or "")
+        if len(thumbs) >= 6:
+            break
+
+    return {
+        "url": url,
+        "platform": route_platform,
+        "engine": "gallery-dl",
+        "is_playlist": len(thumbs) > 1,
+        "title": title or f"{route_platform.title()} media",
+        "uploader": uploader,
+        "duration": None,
+        "view_count": None,
+        "thumbnail": thumbs[0] if thumbs else None,
+        "entry_count": len(thumbs),
+        "entries_sample": [{"title": f"Item {i + 1}", "url": u} for i, u in enumerate(thumbs[:5])],
+        "video_heights": [],
+        "audio_formats": [],
+        "best_size_bytes": None,
+        "warnings": [],
+    }
+
+
+def preview_url(url: str, opts: DownloadOptions | None = None) -> dict[str, Any]:
+    """Fetch metadata for a URL or playlist without downloading media."""
+    ensure_ca_bundle()
+    active_opts = opts or DownloadOptions(output_dir=Path.cwd())
+    route = route_url(url)
+    if route.engine == "gallery-dl":
+        return _preview_gallery(route.url, route.platform, active_opts)
+
+    import yt_dlp
+
+    logger = _WarningLogger()
+    cfg: dict[str, Any] = {
+        "quiet": True,
+        "no_warnings": False,
+        "logger": logger,
+        "extract_flat": "in_playlist",
+        "skip_download": True,
+        "socket_timeout": 25,
+    }
+    _apply_js_runtime_opts(cfg)
+    if active_opts.single:
+        cfg["noplaylist"] = True
+    if active_opts.proxy:
+        cfg["proxy"] = active_opts.proxy
+    if active_opts.cookies_file:
+        cfg["cookiefile"] = active_opts.cookies_file
+    elif active_opts.cookies_from_browser:
+        cfg["cookiesfrombrowser"] = (active_opts.cookies_from_browser,)
+
+    try:
+        with yt_dlp.YoutubeDL(cfg) as ydl:
+            info = ydl.extract_info(route.url, download=False)
+    except Exception as exc:
+        if route.engine == "yt-dlp-fallback-gallery-dl" and _is_no_video_error(str(exc)):
+            return _preview_gallery(route.url, route.platform, active_opts)
+        raise RuntimeError(format_error(exc)) from exc
+
+    if not info:
+        raise RuntimeError("No metadata returned for URL.")
+
+    if info.get("_type") == "playlist":
+        entries = [e for e in (info.get("entries") or []) if e]
+        sample = []
+        for entry in entries[:6]:
+            eurl = entry.get("url") or entry.get("webpage_url") or ""
+            if eurl and not eurl.startswith(("http://", "https://")) and entry.get("id"):
+                eurl = f"https://www.youtube.com/watch?v={entry['id']}"
+            sample.append({"title": str(entry.get("title") or eurl), "url": eurl, "duration": entry.get("duration")})
+        return {
+            "url": route.url,
+            "platform": route.platform,
+            "engine": "yt-dlp",
+            "is_playlist": True,
+            "title": str(info.get("title") or "Playlist"),
+            "uploader": str(info.get("uploader") or info.get("channel") or ""),
+            "duration": None,
+            "view_count": None,
+            "thumbnail": info.get("thumbnail") or (sample[0]["url"] and None),
+            "entry_count": int(info.get("playlist_count") or len(entries)),
+            "entries_sample": sample,
+            "video_heights": [],
+            "audio_formats": [],
+            "best_size_bytes": None,
+            "warnings": logger.warnings[:3],
+        }
+
+    heights: set[int] = set()
+    audio_exts: set[str] = set()
+    best_size = 0
+    for fmt in info.get("formats") or []:
+        if not isinstance(fmt, dict):
+            continue
+        if fmt.get("vcodec") not in (None, "none") and isinstance(fmt.get("height"), int):
+            heights.add(fmt["height"])
+        elif fmt.get("acodec") not in (None, "none") and fmt.get("ext"):
+            audio_exts.add(str(fmt["ext"]))
+        size = fmt.get("filesize") or fmt.get("filesize_approx") or 0
+        if isinstance(size, (int, float)) and size > best_size:
+            best_size = int(size)
+
+    return {
+        "url": route.url,
+        "platform": route.platform,
+        "engine": "yt-dlp",
+        "is_playlist": False,
+        "title": str(info.get("title") or route.url),
+        "uploader": str(info.get("uploader") or info.get("channel") or ""),
+        "duration": float(info["duration"]) if info.get("duration") is not None else None,
+        "view_count": int(info["view_count"]) if info.get("view_count") is not None else None,
+        "thumbnail": info.get("thumbnail"),
+        "entry_count": 1,
+        "entries_sample": [],
+        "video_heights": sorted(heights, reverse=True)[:8],
+        "audio_formats": sorted(audio_exts)[:6],
+        "best_size_bytes": best_size or None,
+        "warnings": logger.warnings[:3],
+    }
 
 
 def download_one(
@@ -334,7 +732,8 @@ def download_batch(
         return BatchResult(0, 0, 0, 0, 0)
 
     shared_archive = _archive_path(opts)
-    workers = max(1, min(opts.jobs, 16, len(targets)))
+    max_workers = 2 if opts.safe_mode else min(opts.jobs, 16)
+    workers = max(1, min(max_workers, len(targets)))
     results: list[ItemResult] = []
     warnings: list[str] = []
 
@@ -385,7 +784,7 @@ def download_urls(
         if not url:
             continue
         route = route_url(url)
-        if route.engine == "yt-dlp" and ("playlist" in url.lower() or "list=" in url.lower()):
+        if not opts.single and route.engine == "yt-dlp" and ("playlist" in url.lower() or "list=" in url.lower()):
             if on_progress:
                 on_progress({"stage": "expanding", "url": url, "message": "Expanding playlist..."})
             title, entries = expand_playlist(url, opts)

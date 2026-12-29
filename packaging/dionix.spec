@@ -10,10 +10,13 @@ SRC = ROOT / "src"
 datas = [
     (str(SRC / "dionix" / "web"), "dionix/web"),
     *collect_data_files("yt_dlp"),
+    *collect_data_files("yt_dlp_ejs"),
     *collect_data_files("gallery_dl"),
+    *collect_data_files("certifi"),
 ]
 hiddenimports = [
     *collect_submodules("yt_dlp.extractor"),
+    *collect_submodules("yt_dlp_ejs"),
     *collect_submodules("gallery_dl.extractor"),
 ]
 

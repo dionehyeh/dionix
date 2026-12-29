@@ -1,8 +1,9 @@
-"""Runtime checks and cross-platform install hints."""
+"""Runtime checks, SSL/JS runtime discovery, and cross-platform install hints."""
 
 from __future__ import annotations
 
 import importlib.resources
+import importlib.util
 import os
 import platform
 import shutil
@@ -19,6 +20,10 @@ def is_termux() -> bool:
     return "com.termux" in os.environ.get("PREFIX", "") or bool(os.environ.get("TERMUX_VERSION"))
 
 
+def is_android_app() -> bool:
+    return bool(os.environ.get("DIONIX_ANDROID")) and not is_termux()
+
+
 def is_android() -> bool:
     return is_termux() or bool(os.environ.get("DIONIX_ANDROID"))
 
@@ -33,7 +38,7 @@ def default_download_dir() -> Path:
 
 
 def detect_os() -> str:
-    if is_android() and not is_termux():
+    if is_android_app():
         return "Android (App)"
     if is_termux():
         return "Android (Termux)"
@@ -44,6 +49,15 @@ def detect_os() -> str:
                 if line.startswith("PRETTY_NAME="):
                     return line.split("=", 1)[1].strip().strip('"')
     return f"{platform.system()} {platform.release()}"
+
+
+def format_error(exc: Exception) -> str:
+    """Unwrap yt-dlp NoSupportingHandlers so real transport/SSL errors are visible."""
+    unexpected = getattr(exc, "unexpected_errors", None)
+    if unexpected:
+        details = "; ".join(f"{type(err).__name__}: {err}" for err in unexpected[:3])
+        return f"{exc} [{details}]"
+    return str(exc)
 
 
 def _module_version(name: str) -> str | None:
@@ -99,6 +113,38 @@ def ensure_ca_bundle() -> str | None:
         return None
 
 
+def detect_js_runtimes() -> dict[str, dict[str, str]]:
+    """Detect JS runtimes supported by yt-dlp EJS (deno, node, bun, quickjs)."""
+    runtimes: dict[str, dict[str, str]] = {}
+    override = os.environ.get("DIONIX_JS_RUNTIME", "").strip()
+    if override:
+        name, _, path = override.partition(":")
+        name = name.strip().lower()
+        if name in ("deno", "node", "bun", "quickjs"):
+            runtimes[name] = {"path": path.strip()} if path.strip() else {}
+            return runtimes
+
+    for runtime, bins in (
+        ("deno", ("deno",)),
+        ("node", ("node", "nodejs")),
+        ("bun", ("bun",)),
+        ("quickjs", ("qjs", "quickjs")),
+    ):
+        for binary in bins:
+            found = shutil.which(binary)
+            if found:
+                runtimes[runtime] = {"path": found}
+                break
+    return runtimes
+
+
+def has_ytdlp_ejs() -> bool:
+    try:
+        return importlib.util.find_spec("yt_dlp_ejs") is not None
+    except (ImportError, ValueError):
+        return False
+
+
 def ffmpeg_bin() -> str | None:
     """Return configured DIONIX_FFMPEG binary (e.g. Android libffmpeg.so) or PATH ffmpeg."""
     override = os.environ.get("DIONIX_FFMPEG")
@@ -126,6 +172,15 @@ def ffmpeg_hints() -> dict[str, str]:
     }
 
 
+def js_runtime_hints() -> dict[str, str]:
+    return {
+        "Linux / macOS (Deno)": "curl -fsSL https://deno.land/install.sh | sh",
+        "Windows (Deno)": "irm https://deno.land/install.ps1 | iex",
+        "Debian/Ubuntu (Node)": "sudo apt install -y nodejs",
+        "Arch/CachyOS (Node)": "sudo pacman -S nodejs",
+    }
+
+
 def check_environment(output_dir: Path | None = None) -> dict[str, Any]:
     target = output_dir or default_download_dir()
     writable = False
@@ -142,10 +197,15 @@ def check_environment(output_dir: Path | None = None) -> dict[str, Any]:
     ffmpeg_path = ffmpeg_bin()
     yt_dlp_ver = _module_version("yt_dlp")
     gal_ver = _module_version("gallery_dl") or shutil.which("gallery-dl")
+    js_runtimes = detect_js_runtimes()
+    js_summary = ", ".join(f"{k} ({v.get('path') or 'PATH'})" for k, v in js_runtimes.items()) if js_runtimes else None
+    ejs_ok = has_ytdlp_ejs()
 
     checks = [
         {"name": "python", "ok": sys.version_info >= (3, 10), "version": platform.python_version(), "hint": "Install Python 3.10+."},
         {"name": "yt-dlp", "ok": bool(yt_dlp_ver), "version": yt_dlp_ver, "hint": "pip install -U yt-dlp"},
+        {"name": "yt-dlp-ejs", "ok": ejs_ok, "version": _module_version("yt_dlp_ejs") if ejs_ok else None, "hint": "pip install -U yt-dlp-ejs (falls back to remote EJS if missing)."},
+        {"name": "js_runtime", "ok": bool(js_runtimes), "version": js_summary, "hint": "Install Deno or Node.js so YouTube/YT Music never hit 403."},
         {"name": "gallery-dl", "ok": bool(gal_ver), "version": gal_ver, "hint": "pip install -U gallery-dl"},
         {"name": "ffmpeg", "ok": bool(ffmpeg_path), "version": _cmd_first_line([ffmpeg_path, "-version"]) if ffmpeg_path else None, "hint": "Required for audio/video conversion and cover art."},
         {"name": "ssl_certs", "ok": bool(ca_path), "version": ca_path, "hint": "Reinstall certifi if HTTPS requests fail."},
@@ -153,10 +213,12 @@ def check_environment(output_dir: Path | None = None) -> dict[str, Any]:
     ]
     return {
         "os": detect_os(),
+        "platform": "android" if is_android_app() else "desktop",
         "output_dir": str(target),
         "all_ok": all(c["ok"] for c in checks),
         "checks": checks,
         "ffmpeg_hints": {} if ffmpeg_path else ffmpeg_hints(),
+        "js_runtime_hints": {} if js_runtimes else js_runtime_hints(),
         "llm_providers": {
             "gemini": bool(get_setting("gemini_api_key", "GEMINI_API_KEY")),
             "openai": bool(get_setting("openai_api_key", "OPENAI_API_KEY")),
@@ -174,6 +236,8 @@ def format_report(report: dict[str, Any]) -> str:
         lines.append(f"[{badge}] {c['name']}{ver}")
         if not c["ok"]:
             lines.append(f"       -> {c['hint']}")
+    if report.get("js_runtime_hints"):
+        lines += ["", "Install a JS runtime (fixes YouTube 403):"] + [f"  {k}: {v}" for k, v in report["js_runtime_hints"].items()]
     if report["ffmpeg_hints"]:
         lines += ["", "Install ffmpeg:"] + [f"  {k}: {v}" for k, v in report["ffmpeg_hints"].items()]
     return "\n".join(lines)

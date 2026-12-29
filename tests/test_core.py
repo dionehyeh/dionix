@@ -1,4 +1,4 @@
-"""Unit tests for dionix core routing, search ranking, options, desktop entry, and HTTP API."""
+"""Unit tests for dionix core routing, search ranking, options, preview, updater, CLI, and HTTP API."""
 
 from __future__ import annotations
 
@@ -11,22 +11,24 @@ import unittest
 import urllib.error
 import urllib.request
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
+from dionix.cli import _normalize_argv, build_parser
 from dionix.config import load_config, public_config, save_config
 from dionix.desktop import install_desktop_entry, uninstall_desktop_entry
-from dionix.downloader import DownloadOptions, build_ytdlp_options
+from dionix.doctor import detect_js_runtimes, format_error
+from dionix.downloader import DownloadOptions, build_ytdlp_options, is_rate_limit_error, preview_url
 from dionix.router import normalize_sources, route_url
 from dionix.search import (
     Candidate,
     expand_query_with_llm,
     filter_and_deduplicate,
-    format_error,
     heuristic_expand,
     normalize_title,
     score_candidate,
 )
 from dionix.server import create_server, pick_free_port
+from dionix.updater import is_newer_version, parse_version, pick_release_asset
 
 
 class RouterTests(unittest.TestCase):
@@ -60,7 +62,6 @@ class SearchTests(unittest.TestCase):
             normalize_title("Daft Punk - One More Time (Official Video) [4K]"),
             normalize_title("Daft Punk - One More Time (Lyrics)"),
         )
-        # Preserve non-Latin scripts so distinct songs do not collapse together.
         self.assertNotEqual(
             normalize_title("നന്മനിറഞ്ഞ മറിയമേ"),
             normalize_title("അത്യുന്നതനുടെ മറവിൽ"),
@@ -122,6 +123,36 @@ class DownloaderOptionsTests(unittest.TestCase):
             self.assertIn("height<=720", ydl_ok["format"])
             self.assertEqual(ydl_ok["merge_output_format"], "mp4")
 
+    def test_js_runtime_single_safe_mode_and_proxy(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            opts = DownloadOptions(
+                output_dir=Path(tmp),
+                fmt="mp3",
+                media="audio",
+                single=True,
+                safe_mode=True,
+                proxy="http://127.0.0.1:8080",
+            )
+            ydl_opts, _ = build_ytdlp_options(
+                opts,
+                ffmpeg_available=True,
+                js_runtimes_override={"node": {"path": "/usr/bin/node"}},
+            )
+            self.assertEqual(ydl_opts["js_runtimes"], {"node": {"path": "/usr/bin/node"}})
+            self.assertTrue(ydl_opts["noplaylist"])
+            self.assertEqual(ydl_opts["proxy"], "http://127.0.0.1:8080")
+            self.assertGreaterEqual(ydl_opts["sleep_interval"], 1.5)
+            self.assertIn("retry_sleep_functions", ydl_opts)
+
+    def test_detect_js_runtime_env_override(self) -> None:
+        with patch.dict(os.environ, {"DIONIX_JS_RUNTIME": "node:/opt/node/bin/node"}):
+            self.assertEqual(detect_js_runtimes(), {"node": {"path": "/opt/node/bin/node"}})
+
+    def test_rate_limit_detection(self) -> None:
+        self.assertTrue(is_rate_limit_error("ERROR: HTTP Error 429: Too Many Requests"))
+        self.assertTrue(is_rate_limit_error("Sign in to confirm you're not a bot"))
+        self.assertFalse(is_rate_limit_error("Unsupported URL"))
+
     def test_ffmpeg_env_override(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             fake_ff = Path(tmp) / "libffmpeg.so"
@@ -131,6 +162,57 @@ class DownloaderOptionsTests(unittest.TestCase):
                 ydl_opts, warn = build_ytdlp_options(opts)
                 self.assertEqual(warn, [])
                 self.assertEqual(ydl_opts["ffmpeg_location"], str(fake_ff))
+
+    def test_preview_url_single_metadata(self) -> None:
+        fake_info = {
+            "title": "Demo Song",
+            "uploader": "Artist",
+            "duration": 185,
+            "view_count": 42000,
+            "thumbnail": "https://img/thumb.jpg",
+            "formats": [
+                {"vcodec": "avc1", "acodec": "none", "height": 1080, "filesize": 50_000_000},
+                {"vcodec": "avc1", "acodec": "none", "height": 720, "filesize": 25_000_000},
+                {"vcodec": "none", "acodec": "opus", "ext": "webm", "filesize": 3_000_000},
+            ],
+        }
+        fake_ydl = MagicMock()
+        fake_ydl.__enter__.return_value.extract_info.return_value = fake_info
+        with patch("yt_dlp.YoutubeDL", return_value=fake_ydl):
+            res = preview_url("https://www.youtube.com/watch?v=abc123")
+        self.assertEqual(res["title"], "Demo Song")
+        self.assertEqual(res["video_heights"], [1080, 720])
+        self.assertEqual(res["audio_formats"], ["webm"])
+        self.assertEqual(res["best_size_bytes"], 50_000_000)
+
+
+class UpdaterAndCliTests(unittest.TestCase):
+    def test_version_compare(self) -> None:
+        self.assertEqual(parse_version("v0.3.0"), (0, 3, 0))
+        self.assertTrue(is_newer_version("v0.3.0", "0.2.1"))
+        self.assertFalse(is_newer_version("0.2.1", "0.2.1"))
+        self.assertFalse(is_newer_version("0.2.0", "0.3.0"))
+
+    def test_pick_release_asset_android_abi(self) -> None:
+        assets = [
+            {"name": "dionix-android-armeabi-v7a.apk", "size": 10, "browser_download_url": "https://x/v7a.apk"},
+            {"name": "dionix-android-arm64-v8a.apk", "size": 20, "browser_download_url": "https://x/arm64.apk"},
+            {"name": "dionix-linux-x86_64.tar.gz", "size": 30, "browser_download_url": "https://x/linux.tar.gz"},
+            {"name": "dionix-setup.exe", "size": 40, "browser_download_url": "https://x/setup.exe"},
+        ]
+        self.assertEqual(pick_release_asset(assets, platform_name="android", abi="arm64-v8a")["name"], "dionix-android-arm64-v8a.apk")
+        self.assertEqual(pick_release_asset(assets, platform_name="android", abi="armeabi-v7a")["name"], "dionix-android-armeabi-v7a.apk")
+        self.assertEqual(pick_release_asset(assets, platform_name="linux")["name"], "dionix-linux-x86_64.tar.gz")
+        self.assertEqual(pick_release_asset(assets, platform_name="windows")["name"], "dionix-setup.exe")
+
+    def test_cli_revamp_and_dash_update(self) -> None:
+        self.assertEqual(_normalize_argv(["-update", "--check"]), ["update", "--check"])
+        self.assertEqual(_normalize_argv(["--update"]), ["update"])
+        parser = build_parser()
+        self.assertEqual(parser.parse_args(_normalize_argv(["-update", "--check"])).command, "update")
+        self.assertEqual(parser.parse_args(["single", "https://example.com/v"]).command, "single")
+        self.assertEqual(parser.parse_args(["one", "https://example.com/v"]).command, "one")
+        self.assertEqual(parser.parse_args(["preview", "https://example.com/v"]).command, "preview")
 
 
 class DesktopAndServerTests(unittest.TestCase):
@@ -162,13 +244,12 @@ class DesktopAndServerTests(unittest.TestCase):
                 self.assertTrue(pub["has_gemini_api_key"])
                 self.assertEqual(pub["gemini_api_key_hint"], "...1234")
                 self.assertNotIn("gemini_api_key", pub)
-                # Empty update preserves existing secret; clear flag wipes it.
                 save_config({"gemini_api_key": ""})
                 self.assertEqual(load_config()["gemini_api_key"], "AIzaSecret1234")
                 save_config({"clear_gemini_api_key": True})
                 self.assertEqual(load_config()["gemini_api_key"], "")
 
-    def test_token_auth_icon_and_path_traversal_blocked(self) -> None:
+    def test_token_auth_meta_preview_and_path_traversal_blocked(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             out_dir = Path(tmp)
             secret = out_dir.parent / "secret.txt"
@@ -181,12 +262,23 @@ class DesktopAndServerTests(unittest.TestCase):
                     html = resp.read()
                     self.assertIn(b"Dionix", html)
                     self.assertIn(b"theme-toggle", html)
+                    self.assertIn(b"setup-overlay", html)
+                    self.assertIn(b"preview-btn", html)
+                    self.assertIn(b"apply-update-btn", html)
                     self.assertIn(b"shared_url", html)
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}/icon.svg") as resp:
                     self.assertEqual(resp.headers.get("Content-Type"), "image/svg+xml")
                 with self.assertRaises(urllib.error.HTTPError) as ctx:
                     urllib.request.urlopen(f"http://127.0.0.1:{port}/api/doctor")
                 self.assertEqual(ctx.exception.code, 401)
+                req_meta = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/api/meta",
+                    headers={"X-Access-Token": "s3cr3t"},
+                )
+                with urllib.request.urlopen(req_meta) as resp:
+                    meta = json.loads(resp.read().decode())
+                    self.assertEqual(meta["version"], "0.3.0")
+                    self.assertIn(meta["platform"], ("desktop", "android"))
                 req_bad = urllib.request.Request(
                     f"http://127.0.0.1:{port}/api/files/..%2F{secret.name}",
                     headers={"X-Access-Token": "s3cr3t"},

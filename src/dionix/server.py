@@ -17,11 +17,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+from . import __version__
 from .config import public_config, save_config
-from .doctor import check_environment, default_download_dir
-from .downloader import BatchResult, DownloadOptions, download_batch, download_urls
+from .doctor import check_environment, default_download_dir, is_android_app
+from .downloader import BatchResult, DownloadOptions, download_batch, download_urls, preview_url
 from .router import AUDIO_FORMATS, IMAGE_FORMATS, VIDEO_FORMATS, is_http_url
 from .search import smart_search
+from .updater import REPO, check_update, detect_install_mode, update_desktop
 
 _WEB_DIR = Path(__file__).parent / "web"
 
@@ -113,7 +115,8 @@ class AppState:
                     job.failed += 1
                 job.events.append({k: ev.get(k) for k in ("stage", "status", "title", "url", "error", "file_path")})
             elif stage in ("expanding", "fallback", "info"):
-                job.events.append({"stage": stage, "message": ev.get("message") or ev.get("title") or ev.get("url")})
+                msg = ev.get("message") or ev.get("title") or ev.get("url")
+                job.events.append({"stage": stage, "message": msg})
             job.events = job.events[-120:]
 
     def finish(self, job: Job, res: BatchResult) -> None:
@@ -144,6 +147,10 @@ def _download_opts(state: AppState, body: dict[str, Any]) -> DownloadOptions:
         playlist_limit = max(1, int(limit)) if limit not in (None, "", 0, "0") else None
     except (TypeError, ValueError):
         playlist_limit = None
+    try:
+        sleep_interval = max(0.0, min(60.0, float(body.get("sleep_interval") or 0.0)))
+    except (TypeError, ValueError):
+        sleep_interval = 0.0
     return DownloadOptions(
         output_dir=out_dir,
         fmt=str(body.get("format") or "best").strip().lower(),
@@ -155,6 +162,10 @@ def _download_opts(state: AppState, body: dict[str, Any]) -> DownloadOptions:
         archive=bool(body.get("archive", True)),
         cookies_from_browser=str(body.get("cookies_from_browser") or "").strip() or None,
         playlist_limit=playlist_limit,
+        single=bool(body.get("single", False)),
+        safe_mode=bool(body.get("safe_mode", False)),
+        proxy=str(body.get("proxy") or "").strip() or None,
+        sleep_interval=sleep_interval,
     )
 
 
@@ -232,6 +243,7 @@ def _make_handler(state: AppState) -> type[BaseHTTPRequestHandler]:
         def do_GET(self) -> None:
             parsed = urllib.parse.urlparse(self.path)
             path = parsed.path
+            qs = urllib.parse.parse_qs(parsed.query)
             static_routes = {
                 "/": ("index.html", "text/html; charset=utf-8"),
                 "/index.html": ("index.html", "text/html; charset=utf-8"),
@@ -246,10 +258,17 @@ def _make_handler(state: AppState) -> type[BaseHTTPRequestHandler]:
                 return
             if path == "/api/meta":
                 self._json(HTTPStatus.OK, {
+                    "version": __version__,
+                    "repo": REPO,
+                    "platform": "android" if is_android_app() else "desktop",
+                    "install_mode": detect_install_mode(),
                     "output_dir": str(state.output_dir),
                     "formats": {"audio": list(AUDIO_FORMATS), "video": list(VIDEO_FORMATS), "image": list(IMAGE_FORMATS)},
                     "auth_required": bool(state.access_token),
                 })
+            elif path == "/api/update":
+                abi = qs.get("abi", [None])[0]
+                self._json(HTTPStatus.OK, check_update(abi=abi))
             elif path == "/api/config":
                 self._json(HTTPStatus.OK, public_config())
             elif path == "/api/doctor":
@@ -305,6 +324,23 @@ def _make_handler(state: AppState) -> type[BaseHTTPRequestHandler]:
             if path == "/api/config":
                 save_config(body)
                 self._json(HTTPStatus.OK, public_config())
+            elif path == "/api/update":
+                if is_android_app():
+                    info = check_update(abi=str(body.get("abi") or "").strip() or None)
+                    self._json(HTTPStatus.OK, info)
+                else:
+                    res = update_desktop(include_deps=bool(body.get("include_deps", False)))
+                    self._json(HTTPStatus.OK, res)
+            elif path == "/api/preview":
+                url = str(body.get("url") or "").strip()
+                if not url or not is_http_url(url):
+                    self._json(HTTPStatus.BAD_REQUEST, {"error": "Provide a valid http/https URL to preview."})
+                    return
+                try:
+                    opts = _download_opts(state, body)
+                    self._json(HTTPStatus.OK, preview_url(url, opts))
+                except Exception as exc:
+                    self._json(HTTPStatus.BAD_GATEWAY, {"error": str(exc)})
             elif path == "/api/search":
                 try:
                     res = smart_search(
@@ -324,6 +360,8 @@ def _make_handler(state: AppState) -> type[BaseHTTPRequestHandler]:
                     self._json(HTTPStatus.BAD_REQUEST, {"error": "Provide valid http/https URL(s)."})
                     return
                 opts = _download_opts(state, body)
+                if opts.single:
+                    urls = urls[:1]
                 job = state.create_job("url", urls[0] if len(urls) == 1 else f"{len(urls)} URLs")
                 self._spawn(job, lambda: download_urls(urls, opts, cancel_event=job.cancel_event, on_progress=lambda ev: state.on_progress(job, ev)))
                 self._json(HTTPStatus.ACCEPTED, {"job": job.to_dict()})
@@ -356,7 +394,8 @@ def _make_handler(state: AppState) -> type[BaseHTTPRequestHandler]:
                 def search_and_dl() -> BatchResult:
                     state.on_progress(job, {"stage": "info", "message": f"Searching for {count} {media} items..."})
                     found = smart_search(query, count=count, media=media, sources=sources, llm_provider=llm)
-                    job.warnings.extend(found.warnings)
+                    with state.lock:
+                        job.warnings.extend(found.warnings)
                     targets = [{"url": c.url, "title": c.title, "source": c.source} for c in found.candidates]
                     job.total = len(targets)
                     if not targets:
@@ -401,7 +440,7 @@ def run_web_server(host: str = "127.0.0.1", port: int = 8765, output_dir: Path |
     server, state = create_server(host, actual_port, output_dir=output_dir, access_token=access_token)
     display_host = "127.0.0.1" if host in ("0.0.0.0", "::") else host
     url = f"http://{display_host}:{actual_port}"
-    print(f"dionix GUI running at {url}")
+    print(f"dionix v{__version__} GUI running at {url}")
     print(f"Output directory: {state.output_dir}")
     if host in ("0.0.0.0", "::") and not access_token:
         print("WARNING: Exposed on LAN without --token. Pass --token <secret> on shared Wi-Fi.")
