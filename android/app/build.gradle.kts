@@ -1,5 +1,3 @@
-import com.android.build.api.variant.FilterConfiguration
-
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -34,13 +32,23 @@ android {
         }
     }
 
-    // Split APKs by ABI so users download ~1 ffmpeg bundle instead of both (cuts ~95 MB nearly in half).
-    splits {
-        abi {
-            isEnable = true
-            reset()
-            include("arm64-v8a", "armeabi-v7a")
-            isUniversalApk = false
+    // ABI product flavors (compatible with Chaquopy's ndk.abiFilters requirement).
+    // Each APK ships only one ffmpeg zip bundle, cutting ~95 MB roughly in half.
+    flavorDimensions += "abi"
+    productFlavors {
+        create("arm64") {
+            dimension = "abi"
+            versionCode = baseVersionCode * 10 + 2
+            ndk {
+                abiFilters += listOf("arm64-v8a")
+            }
+        }
+        create("armv7") {
+            dimension = "abi"
+            versionCode = baseVersionCode * 10 + 1
+            ndk {
+                abiFilters += listOf("armeabi-v7a")
+            }
         }
     }
 
@@ -86,20 +94,6 @@ android {
     }
 }
 
-androidComponents {
-    onVariants { variant ->
-        variant.outputs.forEach { output ->
-            val abi = output.filters.find { it.filterType == FilterConfiguration.FilterType.ABI }?.identifier
-            val abiOffset = when (abi) {
-                "armeabi-v7a" -> 1
-                "arm64-v8a" -> 2
-                else -> 0
-            }
-            output.versionCode.set(baseVersionCode * 10 + abiOffset)
-        }
-    }
-}
-
 chaquopy {
     defaultConfig {
         version = "3.11"
@@ -115,6 +109,27 @@ chaquopy {
         getByName("main") {
             // Reuse the single Python core directly — zero duplicated business logic.
             srcDir("../../src")
+        }
+    }
+}
+
+// Mirror flavor APKs into outputs/apk/<buildType>/ with clean release filenames so CI globs pick them up.
+val abiMap = mapOf("Arm64" to "arm64-v8a", "Armv7" to "armeabi-v7a")
+tasks.configureEach {
+    for ((flavorCap, abiName) in abiMap) {
+        val flavorLower = flavorCap.lowercase()
+        for (btCap in listOf("Debug", "Release")) {
+            val btLower = btCap.lowercase()
+            if (name == "assemble$flavorCap$btCap") {
+                doLast {
+                    val srcDir = layout.buildDirectory.dir("outputs/apk/$flavorLower/$btLower").get().asFile
+                    val dstDir = layout.buildDirectory.dir("outputs/apk/$btLower").get().asFile
+                    dstDir.mkdirs()
+                    srcDir.listFiles()?.firstOrNull { it.extension == "apk" }?.let { apk ->
+                        apk.copyTo(File(dstDir, "dionix-android-$abiName.apk"), overwrite = true)
+                    }
+                }
+            }
         }
     }
 }
