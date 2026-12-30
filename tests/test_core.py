@@ -155,20 +155,18 @@ class DownloaderOptionsTests(unittest.TestCase):
 
     def test_ffmpeg_env_override(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            fake_ff = Path(tmp) / "libffmpeg.sh"
-            fake_ff.write_text("#!/bin/sh\necho 'ffmpeg version test'\n", encoding="utf-8")
-            fake_ff.chmod(0o755)
-            broken_ff = Path(tmp) / "broken_ffmpeg.sh"
-            broken_ff.write_text("#!/bin/sh\necho 'CANNOT LINK EXECUTABLE' >&2\nexit 1\n", encoding="utf-8")
-            broken_ff.chmod(0o755)
+            fake_ff = Path(tmp) / "libffmpeg.so"
+            fake_ff.write_text("", encoding="utf-8")
+            ok_proc = MagicMock(returncode=0, stdout="ffmpeg version test\n", stderr="")
+            bad_proc = MagicMock(returncode=1, stdout="", stderr="CANNOT LINK EXECUTABLE\n")
             _FFMPEG_CACHE.clear()
-            with patch.dict(os.environ, {"DIONIX_FFMPEG": str(fake_ff)}):
+            with patch.dict(os.environ, {"DIONIX_FFMPEG": str(fake_ff)}), patch("dionix.doctor.subprocess.run", return_value=ok_proc):
                 opts = DownloadOptions(output_dir=Path(tmp), fmt="mp3", quality="192", media="audio")
                 ydl_opts, warn = build_ytdlp_options(opts)
                 self.assertEqual(warn, [])
                 self.assertEqual(ydl_opts["ffmpeg_location"], str(fake_ff))
             _FFMPEG_CACHE.clear()
-            with patch.dict(os.environ, {"DIONIX_FFMPEG": str(broken_ff)}), patch("shutil.which", return_value=None):
+            with patch.dict(os.environ, {"DIONIX_FFMPEG": str(fake_ff)}), patch("dionix.doctor.subprocess.run", return_value=bad_proc), patch("shutil.which", return_value=None):
                 self.assertIsNone(ffmpeg_bin())
                 self.assertIn("CANNOT LINK", ffmpeg_error() or "")
                 opts = DownloadOptions(output_dir=Path(tmp), fmt="mp3", quality="192", media="audio")
