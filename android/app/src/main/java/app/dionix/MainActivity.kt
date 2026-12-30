@@ -131,9 +131,9 @@ class MainActivity : AppCompatActivity() {
         applySystemBars(systemDark)
         pendingSharedUrl = extractSharedUrl(intent)
 
-        val splashBg = if (systemDark) "#14171d" else "#f4f2ec"
-        val splashFg = if (systemDark) "#e8ecf4" else "#1b1f27"
-        val splashMuted = if (systemDark) "#939bb0" else "#626978"
+        val splashBg = if (systemDark) "#11100e" else "#faf3ea"
+        val splashFg = if (systemDark) "#f5efe6" else "#1a1714"
+        val splashMuted = if (systemDark) "#9c9286" else "#786d62"
 
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
@@ -155,8 +155,8 @@ class MainActivity : AppCompatActivity() {
                 null,
                 """
                 <html><body style='margin:0;background:$splashBg;color:$splashFg;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;gap:12px'>
-                  <div style='width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#7c8cff,#38bdf8,#34d399);display:grid;place-items:center;color:#fff;font-size:28px;font-weight:800'>D</div>
-                  <div style='font-size:20px;font-weight:800;letter-spacing:-0.02em'>Dionix</div>
+                  <div style='width:62px;height:62px;border-radius:19px;background:#fbd887;border:2px solid #1a1714;display:grid;place-items:center;color:#1a1714;font-size:30px;font-weight:900'>D</div>
+                  <div style='font-size:21px;font-weight:900;letter-spacing:-0.03em'>Dionix</div>
                   <div style='font-size:13px;color:$splashMuted'>Starting media engine...</div>
                 </body></html>
                 """.trimIndent(),
@@ -183,11 +183,12 @@ class MainActivity : AppCompatActivity() {
             ).apply { mkdirs() }
             appOutputDir = outputDir
 
-            // Unpack bundled ffmpeg/ffprobe shared libs so MP3/MP4 conversion works on-device.
+            // Unpack bundled ffmpeg/ffprobe shared libs and verify runtime linking.
+            var ffmpegInitErr = ""
             try {
                 FFmpeg.getInstance().init(applicationContext)
-            } catch (_: Throwable) {
-                // Continue without transcoding if storage is full.
+            } catch (exc: Throwable) {
+                ffmpegInitErr = "init failed: ${exc.javaClass.simpleName}: ${exc.message.orEmpty()}"
             }
 
             val configDir = File(filesDir, "config").apply { mkdirs() }
@@ -198,14 +199,47 @@ class MainActivity : AppCompatActivity() {
             environ?.callAttr("__setitem__", "DIONIX_CONFIG_DIR", configDir.absolutePath)
 
             val ffmpegLib = File(applicationInfo.nativeLibraryDir, "libffmpeg.so")
-            val ffmpegUsrLib = File(noBackupFilesDir, "youtubedl-android/packages/ffmpeg/usr/lib")
+            val defaultUsrLib = File(noBackupFilesDir, "youtubedl-android/packages/ffmpeg/usr/lib")
+            val discoveredUsrLib = if (defaultUsrLib.exists()) {
+                defaultUsrLib
+            } else {
+                File(noBackupFilesDir, "youtubedl-android").takeIf { it.exists() }
+                    ?.walkTopDown()
+                    ?.firstOrNull { it.name.startsWith("libavcodec.so") }
+                    ?.parentFile
+            }
             if (ffmpegLib.exists()) {
-                environ?.callAttr("__setitem__", "DIONIX_FFMPEG", ffmpegLib.absolutePath)
-                if (ffmpegUsrLib.exists()) {
-                    val prevLd = System.getenv("LD_LIBRARY_PATH").orEmpty()
-                    val nextLd = if (prevLd.isEmpty()) ffmpegUsrLib.absolutePath else "${ffmpegUsrLib.absolutePath}:$prevLd"
-                    environ?.callAttr("__setitem__", "LD_LIBRARY_PATH", nextLd)
+                val ldParts = mutableListOf<String>()
+                if (discoveredUsrLib != null && discoveredUsrLib.exists()) {
+                    ldParts.add(discoveredUsrLib.absolutePath)
                 }
+                ldParts.add(applicationInfo.nativeLibraryDir)
+                val prevLd = System.getenv("LD_LIBRARY_PATH").orEmpty()
+                if (prevLd.isNotEmpty()) ldParts.add(prevLd)
+                val ldPath = ldParts.joinToString(":")
+                environ?.callAttr("__setitem__", "LD_LIBRARY_PATH", ldPath)
+
+                val probeErr = try {
+                    val pb = ProcessBuilder(ffmpegLib.absolutePath, "-version")
+                        .redirectErrorStream(true)
+                    pb.environment()["LD_LIBRARY_PATH"] = ldPath
+                    val proc = pb.start()
+                    val out = proc.inputStream.bufferedReader().readText().trim()
+                    val code = proc.waitFor()
+                    if (code == 0) "" else "exit $code: ${out.lines().firstOrNull().orEmpty()}"
+                } catch (exc: Throwable) {
+                    "exec failed: ${exc.javaClass.simpleName}: ${exc.message.orEmpty()}"
+                }
+                if (probeErr.isEmpty()) {
+                    environ?.callAttr("__setitem__", "DIONIX_FFMPEG", ffmpegLib.absolutePath)
+                } else {
+                    ffmpegInitErr = listOf(ffmpegInitErr, probeErr).filter { it.isNotEmpty() }.joinToString(" | ")
+                }
+            } else {
+                ffmpegInitErr = listOf(ffmpegInitErr, "libffmpeg.so missing").filter { it.isNotEmpty() }.joinToString(" | ")
+            }
+            if (ffmpegInitErr.isNotEmpty()) {
+                environ?.callAttr("__setitem__", "DIONIX_FFMPEG_ERROR", ffmpegInitErr)
             }
 
             val port = py.getModule("dionix.server")
@@ -419,7 +453,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applySystemBars(dark: Boolean) {
-        val barColor = Color.parseColor(if (dark) "#14171d" else "#f4f2ec")
+        val barColor = Color.parseColor(if (dark) "#11100e" else "#faf3ea")
         window.statusBarColor = barColor
         window.navigationBarColor = barColor
         WindowInsetsControllerCompat(window, window.decorView).apply {

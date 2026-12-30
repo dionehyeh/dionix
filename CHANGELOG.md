@@ -2,6 +2,18 @@
 
 All notable changes to Dionix are documented in this file.
 
+## v0.4.0 - 2026-12-30
+
+### Fixed
+- **Android `ffmpeg not found` postprocessing error:** `doctor.py` now probes `ffmpeg -version` before claiming `ffmpeg` is available, `MainActivity.kt` dynamically locates `libavcodec.so*` inside `noBackupFilesDir/youtubedl-android`, appends `nativeLibraryDir` to `LD_LIBRARY_PATH`, verifies `libffmpeg.so -version`, and logs any exact linker/init error into `DIONIX_FFMPEG_ERROR`. `downloader.py` also retries without postprocessing when ffmpeg fails, saving native audio/video instead of failing every item.
+- **Noisy JS runtime warning walls:** Compacted the verbose multi-line `yt-dlp` JS runtime warning into a single clear hint.
+- **Saved Files temp artifacts:** Excluded `.ytdl`, `.temp`, and `.temp.*` files from the Saved Files listing.
+- **Mobile UI overflow:** Fixed long Android folder paths overflowing past card edges (`overflow-wrap: anywhere`), added safe-area insets and `overflow-x: hidden`, and cleaned up header spacing on narrow screens.
+
+### Changed
+- **Complete UI & logo redesign:** Rebuilt the interface in a warm tactile editorial aesthetic — Warm Cream light mode (`#faf3ea`), Espresso dark mode (`#11100e`), signature honey-butter hero card (`#fbd887`) with crisp progress blocks, pastel trio stat tiles (`Saved` / `Active` / `Checks OK`), activity heatmap grid, rounded-square icon rows, floating espresso bottom dock with centered Link button, and 5 solid accent palettes (`Tangerine`, `Honey`, `Sage`, `Sky`, `Berry`).
+- **New brand mark & Android onboarding:** Updated `icon.svg`, Android adaptive launcher icon, splash screen, and Android 3-step onboarding card to match the new warm editorial theme.
+
 ## v0.3.0 - 2026-12-29
 
 ### Fixed

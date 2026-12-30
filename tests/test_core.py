@@ -16,8 +16,8 @@ from unittest.mock import MagicMock, patch
 from dionix.cli import _normalize_argv, build_parser
 from dionix.config import load_config, public_config, save_config
 from dionix.desktop import install_desktop_entry, uninstall_desktop_entry
-from dionix.doctor import detect_js_runtimes, format_error
-from dionix.downloader import DownloadOptions, build_ytdlp_options, is_rate_limit_error, preview_url
+from dionix.doctor import _FFMPEG_CACHE, detect_js_runtimes, ffmpeg_bin, ffmpeg_error, format_error
+from dionix.downloader import DownloadOptions, _compact_warning, _is_ffmpeg_missing_error, build_ytdlp_options, is_rate_limit_error, preview_url
 from dionix.router import normalize_sources, route_url
 from dionix.search import (
     Candidate,
@@ -155,13 +155,30 @@ class DownloaderOptionsTests(unittest.TestCase):
 
     def test_ffmpeg_env_override(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            fake_ff = Path(tmp) / "libffmpeg.so"
-            fake_ff.write_text("", encoding="utf-8")
+            fake_ff = Path(tmp) / "libffmpeg.sh"
+            fake_ff.write_text("#!/bin/sh\necho 'ffmpeg version test'\n", encoding="utf-8")
+            fake_ff.chmod(0o755)
+            broken_ff = Path(tmp) / "broken_ffmpeg.sh"
+            broken_ff.write_text("#!/bin/sh\necho 'CANNOT LINK EXECUTABLE' >&2\nexit 1\n", encoding="utf-8")
+            broken_ff.chmod(0o755)
+            _FFMPEG_CACHE.clear()
             with patch.dict(os.environ, {"DIONIX_FFMPEG": str(fake_ff)}):
                 opts = DownloadOptions(output_dir=Path(tmp), fmt="mp3", quality="192", media="audio")
                 ydl_opts, warn = build_ytdlp_options(opts)
                 self.assertEqual(warn, [])
                 self.assertEqual(ydl_opts["ffmpeg_location"], str(fake_ff))
+            _FFMPEG_CACHE.clear()
+            with patch.dict(os.environ, {"DIONIX_FFMPEG": str(broken_ff)}), patch("shutil.which", return_value=None):
+                self.assertIsNone(ffmpeg_bin())
+                self.assertIn("CANNOT LINK", ffmpeg_error() or "")
+                opts = DownloadOptions(output_dir=Path(tmp), fmt="mp3", quality="192", media="audio")
+                ydl_opts, warn = build_ytdlp_options(opts)
+                self.assertTrue(warn)
+                self.assertNotIn("postprocessors", ydl_opts)
+
+    def test_compact_warnings_and_ffmpeg_error_match(self) -> None:
+        self.assertTrue(_is_ffmpeg_missing_error("ERROR: Postprocessing: ffmpeg not found. Please install"))
+        self.assertIn("No JS runtime", _compact_warning("[youtube] No supported JavaScript runtime could be found. Only deno..."))
 
     def test_preview_url_single_metadata(self) -> None:
         fake_info = {
@@ -254,6 +271,8 @@ class DesktopAndServerTests(unittest.TestCase):
             out_dir = Path(tmp)
             secret = out_dir.parent / "secret.txt"
             (out_dir / "hello.txt").write_text("hi", encoding="utf-8")
+            (out_dir / "skip.temp.webm").write_text("tmp", encoding="utf-8")
+            (out_dir / "skip.ytdl").write_text("tmp", encoding="utf-8")
             server, _ = create_server("127.0.0.1", 0, output_dir=out_dir, access_token="s3cr3t")
             port = server.server_address[1]
             threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -277,7 +296,7 @@ class DesktopAndServerTests(unittest.TestCase):
                 )
                 with urllib.request.urlopen(req_meta) as resp:
                     meta = json.loads(resp.read().decode())
-                    self.assertEqual(meta["version"], "0.3.0")
+                    self.assertEqual(meta["version"], "0.4.0")
                     self.assertIn(meta["platform"], ("desktop", "android"))
                 req_bad = urllib.request.Request(
                     f"http://127.0.0.1:{port}/api/files/..%2F{secret.name}",
@@ -292,6 +311,13 @@ class DesktopAndServerTests(unittest.TestCase):
                 )
                 with urllib.request.urlopen(req_ok) as resp:
                     self.assertEqual(resp.read(), b"hi")
+                req_files = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/api/files",
+                    headers={"X-Access-Token": "s3cr3t"},
+                )
+                with urllib.request.urlopen(req_files) as resp:
+                    names = [f["name"] for f in json.loads(resp.read().decode())["files"]]
+                    self.assertEqual(names, ["hello.txt"])
             finally:
                 server.shutdown()
                 server.server_close()

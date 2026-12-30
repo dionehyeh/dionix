@@ -4,8 +4,8 @@ plugins {
     id("com.chaquo.python")
 }
 
-val baseVersionCode = 4
-val baseVersionName = "0.3.0"
+val baseVersionCode = 5
+val baseVersionName = "0.4.0"
 
 android {
     namespace = "app.dionix"

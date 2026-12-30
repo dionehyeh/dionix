@@ -128,6 +128,20 @@ def is_rate_limit_error(err: str) -> bool:
     )
 
 
+def _compact_warning(msg: str) -> str:
+    low = msg.lower()
+    if "no supported javascript runtime" in low:
+        return "No JS runtime available on this device — some YouTube formats may be limited."
+    if "sabr" in low:
+        return "YouTube SABR streaming active — retrying or saving available format."
+    return msg
+
+
+def _is_ffmpeg_missing_error(err: str) -> bool:
+    low = err.lower()
+    return "ffmpeg not found" in low or "ffprobe not found" in low or "ffmpeg-location" in low
+
+
 def _is_youtube_403_error(url: str, err: str) -> bool:
     low = err.lower()
     return ("youtube." in url.lower() or "youtu.be" in url.lower()) and (
@@ -448,13 +462,19 @@ def _run_ytdlp(
     player_fallbacks: list[list[str] | None] = [None]
     max_attempts = 3 if opts.safe_mode else 2
     last_error = ""
+    force_no_ffmpeg = False
 
     for attempt in range(max_attempts):
         if cancel_event and cancel_event.is_set():
             return ItemResult(url, title_hint or url, "yt-dlp", "cancelled"), collected_warnings
         client = player_fallbacks[min(attempt, len(player_fallbacks) - 1)]
         logger = _WarningLogger()
-        ydl_opts, warnings = build_ytdlp_options(opts, progress_hook=hook, player_client=client)
+        ydl_opts, warnings = build_ytdlp_options(
+            opts,
+            ffmpeg_available=False if force_no_ffmpeg else None,
+            progress_hook=hook,
+            player_client=client,
+        )
         ydl_opts["logger"] = logger
         ydl_opts["no_warnings"] = False
         for w in warnings:
@@ -476,9 +496,16 @@ def _run_ytdlp(
             last_error = format_error(exc)
             for w in logger.warnings:
                 if any(k in w.lower() for k in ("javascript runtime", "js runtime", "403", "429", "rate", "bot", "sabr")):
-                    if w not in collected_warnings:
-                        collected_warnings.append(w)
+                    short = _compact_warning(w)
+                    if short not in collected_warnings:
+                        collected_warnings.append(short)
             can_retry = attempt + 1 < max_attempts
+            if can_retry and _is_ffmpeg_missing_error(last_error) and not force_no_ffmpeg:
+                force_no_ffmpeg = True
+                note = "ffmpeg unavailable for conversion — saving native stream instead."
+                if note not in collected_warnings:
+                    collected_warnings.append(note)
+                continue
             if can_retry and is_rate_limit_error(last_error):
                 msg = "Rate limited (429/bot-check); backing off and retrying. Tip: enable Safe Mode or add cookies."
                 if msg not in collected_warnings:

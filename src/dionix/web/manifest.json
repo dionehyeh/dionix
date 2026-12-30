@@ -4,8 +4,8 @@
   "description": "Unified media downloader for YouTube, YouTube Music, Instagram, Pinterest, Facebook, and SoundCloud.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#14171d",
-  "theme_color": "#14171d",
+  "background_color": "#faf3ea",
+  "theme_color": "#faf3ea",
   "icons": [
     {
       "src": "/icon.svg",

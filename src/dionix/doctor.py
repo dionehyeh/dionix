@@ -145,12 +145,51 @@ def has_ytdlp_ejs() -> bool:
         return False
 
 
-def ffmpeg_bin() -> str | None:
-    """Return configured DIONIX_FFMPEG binary (e.g. Android libffmpeg.so) or PATH ffmpeg."""
-    override = os.environ.get("DIONIX_FFMPEG")
+_FFMPEG_CACHE: dict[tuple[str, str], tuple[bool, str | None]] = {}
+
+
+def _probe_ffmpeg(path: str) -> tuple[bool, str | None]:
+    """Verify ffmpeg binary actually executes (catches Android linker errors)."""
+    key = (path, os.environ.get("LD_LIBRARY_PATH", ""))
+    if key in _FFMPEG_CACHE:
+        return _FFMPEG_CACHE[key]
+    try:
+        res = subprocess.run([path, "-version"], capture_output=True, text=True, timeout=6, check=False)
+        output = (res.stdout or res.stderr).strip().splitlines()
+        first = output[0] if output else None
+        if res.returncode == 0:
+            _FFMPEG_CACHE[key] = (True, first)
+        else:
+            _FFMPEG_CACHE[key] = (False, first or f"exit {res.returncode}")
+    except (OSError, subprocess.SubprocessError) as exc:
+        _FFMPEG_CACHE[key] = (False, str(exc))
+    return _FFMPEG_CACHE[key]
+
+
+def ffmpeg_error() -> str | None:
+    """Return diagnostic reason if configured ffmpeg failed to initialize or execute."""
+    env_err = os.environ.get("DIONIX_FFMPEG_ERROR", "").strip()
+    override = os.environ.get("DIONIX_FFMPEG", "").strip()
     if override and Path(override).is_file():
-        return override
-    return shutil.which("ffmpeg")
+        ok, detail = _probe_ffmpeg(override)
+        if not ok:
+            return f"{detail}" + (f" ({env_err})" if env_err else "")
+    return env_err or None
+
+
+def ffmpeg_bin() -> str | None:
+    """Return runnable DIONIX_FFMPEG binary (verified via -version) or PATH ffmpeg."""
+    override = os.environ.get("DIONIX_FFMPEG", "").strip()
+    if override and Path(override).is_file():
+        ok, _ = _probe_ffmpeg(override)
+        if ok:
+            return override
+    found = shutil.which("ffmpeg")
+    if found:
+        ok, _ = _probe_ffmpeg(found)
+        if ok:
+            return found
+    return None
 
 
 def has_ffmpeg() -> bool:
@@ -195,6 +234,7 @@ def check_environment(output_dir: Path | None = None) -> dict[str, Any]:
 
     ca_path = ensure_ca_bundle()
     ffmpeg_path = ffmpeg_bin()
+    ff_err = ffmpeg_error() if not ffmpeg_path else None
     yt_dlp_ver = _module_version("yt_dlp")
     gal_ver = _module_version("gallery_dl") or shutil.which("gallery-dl")
     js_runtimes = detect_js_runtimes()
@@ -205,9 +245,9 @@ def check_environment(output_dir: Path | None = None) -> dict[str, Any]:
         {"name": "python", "ok": sys.version_info >= (3, 10), "version": platform.python_version(), "hint": "Install Python 3.10+."},
         {"name": "yt-dlp", "ok": bool(yt_dlp_ver), "version": yt_dlp_ver, "hint": "pip install -U yt-dlp"},
         {"name": "yt-dlp-ejs", "ok": ejs_ok, "version": _module_version("yt_dlp_ejs") if ejs_ok else None, "hint": "pip install -U yt-dlp-ejs (falls back to remote EJS if missing)."},
-        {"name": "js_runtime", "ok": bool(js_runtimes), "version": js_summary, "hint": "Install Deno or Node.js so YouTube/YT Music never hit 403."},
+        {"name": "js_runtime", "ok": bool(js_runtimes), "version": js_summary, "hint": "Install Deno or Node.js on desktop so YouTube never hits 403." if not is_android_app() else "No JS runtime on Android; some YouTube formats may be limited."},
         {"name": "gallery-dl", "ok": bool(gal_ver), "version": gal_ver, "hint": "pip install -U gallery-dl"},
-        {"name": "ffmpeg", "ok": bool(ffmpeg_path), "version": _cmd_first_line([ffmpeg_path, "-version"]) if ffmpeg_path else None, "hint": "Required for audio/video conversion and cover art."},
+        {"name": "ffmpeg", "ok": bool(ffmpeg_path), "version": _cmd_first_line([ffmpeg_path, "-version"]) if ffmpeg_path else None, "hint": f"ffmpeg unavailable: {ff_err}" if ff_err else "Required for audio/video conversion and cover art."},
         {"name": "ssl_certs", "ok": bool(ca_path), "version": ca_path, "hint": "Reinstall certifi if HTTPS requests fail."},
         {"name": "output_dir", "ok": writable, "version": str(target), "hint": "Run `termux-setup-storage` on Termux or choose a writable path with -o."},
     ]

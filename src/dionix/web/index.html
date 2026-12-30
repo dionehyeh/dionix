@@ -1,482 +1,529 @@
 <!doctype html>
-<html lang="en" data-theme="dark" data-accent="iris">
+<html lang="en" data-theme="light" data-accent="tangerine">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#14171d" id="meta-theme-color" />
+  <meta name="theme-color" content="#faf3ea" id="meta-theme-color" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <title>Dionix</title>
   <style>
-    /* Soft, low-eye-strain themes (never harsh pure black or glaring white) */
+    /* Warm tactile editorial theme modeled after /Downloads/design (zero AI neon slop) */
     :root,
     [data-theme="light"] {
-      --bg: #f4f2ec;
-      --surface: #fdfcf8;
-      --surface-alt: #ebe8e0;
-      --surface-hover: #e3dfd5;
-      --ink: #1b1f27;
-      --muted: #626978;
-      --border: #ddd8cc;
-      --shadow: 0 10px 28px rgba(27, 31, 39, 0.06);
-      --hero-bg: #1e2330;
-      --hero-ink: #f4f6fb;
-      --hero-muted: #b4bcd0;
-      --hero-btn-bg: rgba(255, 255, 255, 0.13);
-      --hero-btn-ink: #f8faff;
-      --pill-bg: #ebe8e0;
-      --pill-ink: #343b49;
-      --track: #dfdace;
-      --ok: #15803d;
-      --warn: #b45309;
-      --err: #be123c;
-      --accent: #4c5fd5;
-      --accent-2: #0284c7;
-      --accent-soft: rgba(76, 95, 213, 0.12);
+      --bg: #faf3ea;
+      --surface: #ffffff;
+      --surface-alt: #f4ebe0;
+      --surface-hover: #ebe0d2;
+      --ink: #1a1714;
+      --muted: #786d62;
+      --border: #e9dfd1;
+      --card-shadow: 0 2px 10px rgba(45, 32, 18, 0.04);
+      --hero-bg: #fbd887;
+      --hero-border: #1e1a16;
+      --hero-ink: #1a1714;
+      --hero-muted: #5a4c32;
+      --hero-btn-bg: #1c1917;
+      --hero-btn-ink: #faf6f0;
+      --hero-track: rgba(26, 23, 20, 0.14);
+      --pastel-1: #fdeee0;
+      --pastel-2: #f0ecfc;
+      --pastel-3: #e7f2fa;
+      --dock-bg: #201d19;
+      --dock-border: #302b25;
+      --dock-ink: #b9b0a5;
+      --dock-active-bg: #443425;
+      --dock-center-bg: #35302a;
+      --ok: #1b8057;
+      --ok-soft: #e2f5ec;
+      --warn: #b86214;
+      --warn-soft: #fdf0df;
+      --err: #c23346;
+      --err-soft: #fde8eb;
+      --accent: #f28533;
+      --accent-text: #c25e12;
+      --accent-soft: #fde8d6;
       --accent-ink: #ffffff;
-      --accent-glow: rgba(76, 95, 213, 0.24);
+      --track: #ede4d7;
+      --heat-0: #ede7de;
+      --heat-1: #fbd1ad;
+      --heat-2: #f5a05d;
+      --heat-3: #f28533;
     }
 
     [data-theme="dark"] {
-      --bg: #14171d;
-      --surface: #1c2029;
-      --surface-alt: #242936;
-      --surface-hover: #2c3242;
-      --ink: #e8ecf4;
-      --muted: #939bb0;
-      --border: #2c3342;
-      --shadow: 0 14px 36px rgba(6, 9, 14, 0.36);
-      --hero-bg: #212737;
-      --hero-ink: #f0f3fa;
-      --hero-muted: #a6b0c6;
-      --hero-btn-bg: rgba(255, 255, 255, 0.10);
-      --hero-btn-ink: #f2f5fc;
-      --pill-bg: #242936;
-      --pill-ink: #ccd2e0;
-      --track: #2b3140;
-      --ok: #4ade80;
-      --warn: #fbbf24;
-      --err: #fb7185;
-      --accent: #7c8cff;
-      --accent-2: #38bdf8;
-      --accent-soft: rgba(124, 140, 255, 0.16);
-      --accent-ink: #0f1320;
-      --accent-glow: rgba(124, 140, 255, 0.28);
+      --bg: #11100e;
+      --surface: #1b1916;
+      --surface-alt: #24211d;
+      --surface-hover: #2d2924;
+      --ink: #f5efe6;
+      --muted: #9c9286;
+      --border: #2e2924;
+      --card-shadow: none;
+      --hero-bg: #f8dfa2;
+      --hero-border: #e5c67b;
+      --hero-ink: #1a1714;
+      --hero-muted: #584a31;
+      --hero-btn-bg: #1a1714;
+      --hero-btn-ink: #f8f3eb;
+      --hero-track: rgba(26, 23, 20, 0.16);
+      --pastel-1: #2a211a;
+      --pastel-2: #242130;
+      --pastel-3: #1b252c;
+      --dock-bg: #1c1916;
+      --dock-border: #2f2a24;
+      --dock-ink: #9d9387;
+      --dock-active-bg: #3e2f21;
+      --dock-center-bg: #2e2923;
+      --ok: #5cd09b;
+      --ok-soft: #182b23;
+      --warn: #f6b26b;
+      --warn-soft: #2e2318;
+      --err: #f48494;
+      --err-soft: #311c20;
+      --accent: #f28533;
+      --accent-text: #f69b54;
+      --accent-soft: #332519;
+      --accent-ink: #1a140f;
+      --track: #2b2722;
+      --heat-0: #26231f;
+      --heat-1: #5a3c22;
+      --heat-2: #b86222;
+      --heat-3: #f28533;
     }
 
-    /* Switchable accent palettes */
-    [data-accent="iris"][data-theme="light"] { --accent: #4f5ee0; --accent-2: #0ea5e9; --accent-soft: rgba(79, 94, 224, 0.12); --accent-ink: #ffffff; --accent-glow: rgba(79, 94, 224, 0.25); }
-    [data-accent="iris"][data-theme="dark"]  { --accent: #7c8cff; --accent-2: #38bdf8; --accent-soft: rgba(124, 140, 255, 0.16); --accent-ink: #0f1320; --accent-glow: rgba(124, 140, 255, 0.28); }
-    [data-accent="emerald"][data-theme="light"] { --accent: #0f9f74; --accent-2: #14b8a6; --accent-soft: rgba(15, 159, 116, 0.12); --accent-ink: #ffffff; --accent-glow: rgba(15, 159, 116, 0.24); }
-    [data-accent="emerald"][data-theme="dark"]  { --accent: #34d399; --accent-2: #2dd4bf; --accent-soft: rgba(52, 211, 153, 0.16); --accent-ink: #072219; --accent-glow: rgba(52, 211, 153, 0.26); }
-    [data-accent="coral"][data-theme="light"] { --accent: #d94865; --accent-2: #f97316; --accent-soft: rgba(217, 72, 101, 0.12); --accent-ink: #ffffff; --accent-glow: rgba(217, 72, 101, 0.24); }
-    [data-accent="coral"][data-theme="dark"]  { --accent: #fb7185; --accent-2: #fb923c; --accent-soft: rgba(251, 113, 133, 0.16); --accent-ink: #250b11; --accent-glow: rgba(251, 113, 133, 0.28); }
-    [data-accent="amber"][data-theme="light"] { --accent: #c97e12; --accent-2: #eab308; --accent-soft: rgba(201, 126, 18, 0.13); --accent-ink: #ffffff; --accent-glow: rgba(201, 126, 18, 0.24); }
-    [data-accent="amber"][data-theme="dark"]  { --accent: #f5b041; --accent-2: #fde047; --accent-soft: rgba(245, 176, 65, 0.16); --accent-ink: #241806; --accent-glow: rgba(245, 176, 65, 0.26); }
-    [data-accent="ocean"][data-theme="light"] { --accent: #0284c7; --accent-2: #6366f1; --accent-soft: rgba(2, 132, 199, 0.12); --accent-ink: #ffffff; --accent-glow: rgba(2, 132, 199, 0.24); }
-    [data-accent="ocean"][data-theme="dark"]  { --accent: #38bdf8; --accent-2: #818cf8; --accent-soft: rgba(56, 189, 248, 0.16); --accent-ink: #071b27; --accent-glow: rgba(56, 189, 248, 0.26); }
-    [data-accent="mono"][data-theme="light"] { --accent: #242936; --accent-2: #525b70; --accent-soft: rgba(36, 41, 54, 0.10); --accent-ink: #f4f2ec; --accent-glow: rgba(36, 41, 54, 0.18); }
-    [data-accent="mono"][data-theme="dark"]  { --accent: #e6e9f2; --accent-2: #9ba5bc; --accent-soft: rgba(230, 233, 242, 0.13); --accent-ink: #14171d; --accent-glow: rgba(230, 233, 242, 0.20); }
+    /* Solid editorial accent palettes (no rainbow gradients) */
+    [data-accent="tangerine"] { --accent: #f28533; --accent-text: #c25e12; --accent-soft: #fde8d6; }
+    [data-theme="dark"][data-accent="tangerine"] { --accent: #f28533; --accent-text: #f69b54; --accent-soft: #332519; }
+    [data-accent="sage"] { --accent: #2f9e73; --accent-text: #1f7a57; --accent-soft: #dff4ec; }
+    [data-theme="dark"][data-accent="sage"] { --accent: #49c493; --accent-text: #65d4a8; --accent-soft: #182d25; }
+    [data-accent="sky"] { --accent: #3b8fd9; --accent-text: #1f6bb0; --accent-soft: #e2f0fc; }
+    [data-theme="dark"][data-accent="sky"] { --accent: #68aef0; --accent-text: #85bff5; --accent-soft: #1a2835; }
+    [data-accent="berry"] { --accent: #cf4f6f; --accent-text: #a63250; --accent-soft: #fce4ea; }
+    [data-theme="dark"][data-accent="berry"] { --accent: #ec7894; --accent-text: #f296ad; --accent-soft: #321c22; }
+    [data-accent="honey"] { --accent: #d99b1e; --accent-text: #a36f0b; --accent-soft: #fcf1d4; }
+    [data-theme="dark"][data-accent="honey"] { --accent: #f2bf49; --accent-text: #f6cc6b; --accent-soft: #302816; }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(640px 360px at 88% -6%, var(--accent-soft), transparent 72%),
-        radial-gradient(520px 300px at -8% 12%, color-mix(in srgb, var(--accent-2) 9%, transparent), transparent 70%),
-        var(--bg);
+      padding: 0;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
       color: var(--ink);
       min-height: 100vh;
-      transition: background-color 0.28s ease, color 0.22s ease;
+      transition: background-color 0.22s ease, color 0.18s ease;
     }
 
     @keyframes viewIn {
-      from { opacity: 0; transform: translateY(10px) scale(0.992); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes tileIn {
-      from { opacity: 0; transform: translateY(12px); }
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
     @keyframes shimmer {
-      0% { background-position: -220% 0; }
-      100% { background-position: 220% 0; }
-    }
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0) rotate(0deg); }
-      50% { transform: translateY(-6px) rotate(1.5deg); }
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
     }
     @keyframes pulseDot {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.82); }
-    }
-    @keyframes eqBar {
-      0%, 100% { height: 5px; }
-      50% { height: 14px; }
+      50% { opacity: 0.45; transform: scale(0.84); }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
 
     .shell {
-      max-width: 580px;
+      max-width: 520px;
+      width: 100%;
       margin: 0 auto;
       min-height: 100vh;
-      padding: 16px 18px 104px;
-      display: flex;
-      flex-direction: column;
+      padding: calc(14px + env(safe-area-inset-top)) 16px calc(108px + env(safe-area-inset-bottom));
     }
-    @media (min-width: 780px) {
-      .shell { max-width: 780px; padding: 24px 26px 110px; }
+    @media (min-width: 760px) {
+      .shell { max-width: 680px; padding: 26px 24px 116px; }
     }
 
-    /* Android-only 3-step first-time setup wizard */
+    /* Android-only warm illustrated onboarding (matches design shots 4 & 5) */
     .setup-overlay {
       position: fixed;
       inset: 0;
-      z-index: 80;
-      background:
-        radial-gradient(500px 340px at 85% 8%, var(--accent-glow), transparent 72%),
-        var(--bg);
+      z-index: 90;
+      background: var(--bg);
       color: var(--ink);
       display: none;
       flex-direction: column;
       justify-content: space-between;
-      padding: 36px 24px 32px;
-      animation: viewIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: calc(20px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));
+      overflow-y: auto;
     }
-    .setup-overlay.open { display: flex; }
-    .setup-card {
-      max-width: 460px;
+    .setup-overlay.open { display: flex; animation: viewIn 0.28s ease; }
+    .setup-top {
+      max-width: 440px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .setup-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+    .setup-brand img { width: 26px; height: 26px; border-radius: 8px; }
+    .setup-brand span { color: var(--accent-text); }
+    .setup-step {
+      max-width: 440px;
       width: 100%;
       margin: auto;
       display: none;
-      animation: viewIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: center;
+      animation: viewIn 0.25s ease;
     }
-    .setup-card.active { display: block; }
-    .setup-logo {
-      width: 68px;
-      height: 68px;
-      border-radius: 20px;
-      box-shadow: 0 14px 32px var(--accent-glow);
-      margin-bottom: 22px;
-    }
+    .setup-step.active { display: block; }
     .setup-title {
-      margin: 0 0 10px;
-      font-size: clamp(1.85rem, 6.5vw, 2.3rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
+      margin: 12px 0 8px;
+      font-size: 2rem;
+      font-weight: 850;
       line-height: 1.08;
+      letter-spacing: -0.035em;
     }
+    .setup-title em { font-style: normal; color: var(--accent-text); }
     .setup-copy {
-      margin: 0 0 22px;
+      margin: 0 auto 20px;
+      max-width: 330px;
       color: var(--muted);
-      font-size: 0.95rem;
-      line-height: 1.55;
+      font-size: 0.94rem;
+      line-height: 1.5;
     }
     .setup-footer {
-      max-width: 460px;
+      max-width: 440px;
       width: 100%;
       margin: 18px auto 0;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
-    .dots { display: flex; justify-content: center; gap: 7px; }
-    .dots span {
-      width: 7px;
-      height: 7px;
+    .swipe-cta {
+      width: 100%;
+      height: 58px;
       border-radius: 999px;
-      background: var(--border);
-      transition: width 0.24s ease, background 0.24s ease;
+      border: none;
+      background: #1a1714;
+      color: #faf6f0;
+      padding: 6px 22px 6px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 1rem;
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform 0.14s ease;
     }
-    .dots span.on { width: 22px; background: var(--accent); }
+    .swipe-cta:active { transform: scale(0.98); }
+    .swipe-knob {
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #1a1714;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .swipe-chevrons { color: #8c8378; font-size: 0.9rem; letter-spacing: 2px; }
+    .dots { display: flex; justify-content: center; gap: 6px; }
+    .dots span { width: 6px; height: 6px; border-radius: 999px; background: var(--border); transition: width 0.2s ease, background 0.2s ease; }
+    .dots span.on { width: 20px; background: var(--accent); }
 
-    /* Top bar */
+    /* Top Header (clean, zero crowding on 360px phones) */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      border: none;
-      background: transparent;
-      color: var(--ink);
-      cursor: pointer;
-      padding: 4px 6px 4px 0;
-    }
-    .brand img {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      box-shadow: 0 6px 16px var(--accent-glow);
-    }
-    .brand-name {
-      font-size: 1.08rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-    }
-    .brand-ver {
-      font-size: 0.72rem;
-      font-weight: 700;
+    .greet-col { min-width: 0; }
+    .date-kicker {
+      font-size: 0.82rem;
       color: var(--muted);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 2px 7px;
+      font-weight: 500;
+      line-height: 1.25;
+      margin-bottom: 2px;
     }
-    .topbar-group { display: flex; align-items: center; gap: 8px; }
-
-    .icon-btn, .theme-pill {
-      height: 40px;
-      border-radius: 13px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      box-shadow: var(--shadow);
-      cursor: pointer;
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease;
+    .page-heading {
+      margin: 0;
+      font-size: 1.48rem;
+      font-weight: 850;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .icon-btn { width: 40px; }
-    .theme-pill { padding: 0 12px; gap: 7px; font-size: 0.82rem; font-weight: 700; }
-    .icon-btn:hover, .theme-pill:hover { border-color: var(--accent); }
-    .icon-btn:active, .theme-pill:active { transform: scale(0.94); }
-    .icon-btn svg, .theme-pill svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-    .accent-dot-btn {
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .circle-btn {
       width: 40px;
       height: 40px;
-      border-radius: 13px;
+      border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
-      box-shadow: var(--shadow);
+      color: var(--ink);
       display: grid;
       place-items: center;
       cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.2s ease;
+      position: relative;
+      transition: transform 0.12s ease, border-color 0.18s ease;
     }
-    .accent-dot-btn:active { transform: scale(0.92); }
-    .accent-dot-btn i {
-      width: 16px;
-      height: 16px;
+    .circle-btn:active { transform: scale(0.93); }
+    .circle-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .pill-stat {
+      height: 40px;
+      padding: 0 12px;
       border-radius: 999px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      box-shadow: 0 0 0 3px var(--accent-soft);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.84rem;
+      font-weight: 750;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
     }
-
     .status-dot {
       position: absolute;
-      top: 8px;
-      right: 8px;
+      top: 7px;
+      right: 7px;
       width: 8px;
       height: 8px;
-      border-radius: 50%;
+      border-radius: 999px;
       background: var(--ok);
-      box-shadow: 0 0 0 2px var(--surface);
+      border: 2px solid var(--surface);
     }
-    .status-dot.warn { background: var(--warn); animation: pulseDot 1.8s infinite; }
-    .status-dot.update { background: var(--accent); animation: pulseDot 1.5s infinite; }
+    .status-dot.warn { background: var(--accent); animation: pulseDot 1.8s infinite; }
 
     /* Views */
-    .view { display: none; }
-    .view.active {
-      display: block;
-      animation: viewIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+    .view { display: none; min-width: 0; }
+    .view.active { display: block; animation: viewIn 0.22s ease; }
 
-    .greeting {
-      font-size: clamp(1.5rem, 5vw, 1.85rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      margin: 0 0 6px;
-    }
-    .progress-caption {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .progress-caption strong { color: var(--ink); }
-
-    .eq { display: none; align-items: flex-end; gap: 2px; height: 14px; margin-right: 6px; }
-    .eq.on { display: inline-flex; }
-    .eq span { width: 3px; border-radius: 99px; background: var(--accent); animation: eqBar 0.9s ease-in-out infinite; }
-    .eq span:nth-child(2) { animation-delay: 0.2s; }
-    .eq span:nth-child(3) { animation-delay: 0.4s; }
-
-    .progress-track {
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: var(--track);
-      overflow: hidden;
-      margin-bottom: 22px;
-    }
-    .progress-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      width: 12%;
-      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .progress-fill.running {
-      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent));
-      background-size: 220% 100%;
-      animation: shimmer 1.8s linear infinite;
-    }
-
-    .section-head { margin: 0 0 4px; font-size: 1.08rem; font-weight: 750; letter-spacing: -0.015em; }
-    .section-sub { margin: 0 0 14px; font-size: 0.88rem; color: var(--muted); }
-
-    /* Hero card */
+    /* Signature Honey Hero Card */
     .hero-card {
+      background: var(--hero-bg);
+      color: var(--hero-ink);
+      border: 1.5px solid var(--hero-border);
+      border-radius: 24px;
+      padding: 20px;
+      margin-bottom: 18px;
       position: relative;
       overflow: hidden;
-      border-radius: 24px;
-      background:
-        radial-gradient(320px 200px at 92% 8%, color-mix(in srgb, var(--accent) 44%, transparent), transparent 72%),
-        radial-gradient(260px 180px at 14% 110%, color-mix(in srgb, var(--accent-2) 28%, transparent), transparent 72%),
-        var(--hero-bg);
-      color: var(--hero-ink);
-      padding: 22px;
-      margin-bottom: 24px;
-      box-shadow: 0 18px 40px rgba(10, 14, 24, 0.22);
-      border: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .hero-art {
-      position: absolute;
-      right: -12px;
-      top: -10px;
-      width: 146px;
-      height: 146px;
-      opacity: 0.42;
-      pointer-events: none;
-      animation: floatSlow 6s ease-in-out infinite;
-    }
+    .hero-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
     .hero-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
       font-size: 0.72rem;
-      text-transform: uppercase;
+      font-weight: 800;
       letter-spacing: 0.08em;
-      font-weight: 700;
-      color: var(--hero-ink);
-      background: rgba(255, 255, 255, 0.11);
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 10px;
+      text-transform: uppercase;
+      color: var(--hero-muted);
+      margin-bottom: 6px;
     }
-    .hero-title { font-size: 1.42rem; font-weight: 800; letter-spacing: -0.025em; margin: 0 0 6px; }
-    .hero-desc { margin: 0 0 18px; font-size: 0.89rem; color: var(--hero-muted); max-width: 82%; line-height: 1.48; }
-    .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; position: relative; z-index: 1; }
-    .hero-btn {
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 14px;
-      padding: 12px 14px;
+    .hero-title {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+      font-weight: 850;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+    }
+    .hero-sub {
+      margin: 0 0 14px;
+      font-size: 0.88rem;
+      color: var(--hero-muted);
+      font-weight: 500;
+    }
+    .hero-blocks {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 16px;
+    }
+    .hero-blocks span {
+      flex: 1;
+      height: 14px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.52);
+    }
+    .hero-blocks span.done {
+      background: #42b883;
+    }
+    .hero-blocks span.active {
+      background: var(--accent);
+      animation: pulseDot 1.3s infinite;
+    }
+    .hero-cta-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .hero-cta {
+      border: none;
+      border-radius: 999px;
       background: var(--hero-btn-bg);
       color: var(--hero-btn-ink);
-      backdrop-filter: blur(8px);
-      font-size: 0.9rem;
-      font-weight: 700;
+      padding: 11px 18px;
+      font-size: 0.88rem;
+      font-weight: 750;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 7px;
-      transition: transform 0.14s ease, background 0.18s ease;
+      transition: transform 0.12s ease;
     }
-    .hero-btn.primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #ffffff;
-      border-color: transparent;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+    .hero-cta:active { transform: scale(0.96); }
+    .hero-cta.ghost {
+      background: rgba(26, 23, 20, 0.09);
+      color: var(--hero-ink);
     }
-    .hero-btn:active { transform: scale(0.96); }
-    .hero-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-
-    /* Presets grid */
-    .tile-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    @media (min-width: 640px) { .tile-grid { grid-template-columns: repeat(3, 1fr); } }
-    .tile {
-      text-align: left;
-      background: var(--surface);
-      border: 1px solid var(--border);
+    .hero-mascot {
+      width: 68px;
+      height: 68px;
       border-radius: 18px;
-      padding: 16px;
-      color: var(--ink);
-      box-shadow: var(--shadow);
-      cursor: pointer;
-      animation: tileIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background 0.2s ease;
+      flex-shrink: 0;
     }
-    .tile:nth-child(2) { animation-delay: 0.04s; }
-    .tile:nth-child(3) { animation-delay: 0.08s; }
-    .tile:nth-child(4) { animation-delay: 0.12s; }
-    .tile:nth-child(5) { animation-delay: 0.16s; }
-    .tile:nth-child(6) { animation-delay: 0.20s; }
-    .tile:hover { border-color: var(--accent); transform: translateY(-2px); }
-    .tile:active { transform: scale(0.96); }
-    .tile-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      display: grid;
-      place-items: center;
-      margin-bottom: 12px;
-    }
-    .tile-icon svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .tile-title { font-weight: 750; font-size: 0.95rem; margin-bottom: 3px; }
-    .tile-meta { font-size: 0.79rem; color: var(--muted); }
 
-    /* Cards & forms */
+    /* Section Header */
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin: 20px 2px 10px;
+    }
+    .sec-title { margin: 0; font-size: 1.16rem; font-weight: 850; letter-spacing: -0.025em; }
+    .sec-link {
+      border: none;
+      background: transparent;
+      color: var(--accent-text);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* White / Espresso Cards */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 22px;
-      padding: 20px;
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
+      padding: 18px;
+      box-shadow: var(--card-shadow);
+      margin-bottom: 14px;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
-    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
-    .card-title { margin: 0; font-size: 1.24rem; font-weight: 800; letter-spacing: -0.02em; }
-    .card-sub { margin: 3px 0 0; font-size: 0.84rem; color: var(--muted); line-height: 1.4; }
-    .badge-square {
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #ffffff;
-      box-shadow: 0 8px 20px var(--accent-glow);
+    .card-title { margin: 0; font-size: 1.1rem; font-weight: 850; letter-spacing: -0.02em; }
+    .card-sub {
+      margin: 3px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    /* Pastel Trio Stat Cards */
+    .trio {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .stat-tile {
+      border-radius: 18px;
+      padding: 12px 10px;
+      min-width: 0;
+    }
+    .stat-tile.p1 { background: var(--pastel-1); }
+    .stat-tile.p2 { background: var(--pastel-2); }
+    .stat-tile.p3 { background: var(--pastel-3); }
+    .stat-ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+    .stat-ico svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .stat-num { font-size: 1.3rem; font-weight: 850; letter-spacing: -0.03em; line-height: 1.1; }
+    .stat-lbl { font-size: 0.76rem; color: var(--muted); margin-top: 2px; font-weight: 600; }
+
+    /* Activity Grid (compact "Your activity" inspired by "Your year") */
+    .heat-grid {
+      display: grid;
+      grid-template-columns: repeat(14, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 12px;
+    }
+    .heat-cell {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      background: var(--heat-0);
+    }
+    .heat-cell.l1 { background: var(--heat-1); }
+    .heat-cell.l2 { background: var(--heat-2); }
+    .heat-cell.l3 { background: var(--heat-3); }
+
+    /* Tactile List Rows (Town Hall / Coming up style) */
+    .row-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 14px;
+      color: var(--ink);
+      box-shadow: var(--card-shadow);
+      cursor: pointer;
+      margin-bottom: 9px;
+      min-width: 0;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .row-card:active { transform: scale(0.985); }
+    .sq-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
       display: grid;
       place-items: center;
       flex-shrink: 0;
+      color: #1a1714;
+      font-weight: 800;
     }
-    .badge-square svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+    .sq-badge svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+    .sq-orange { background: #f59449; }
+    .sq-sky    { background: #89c2f6; }
+    .sq-mint   { background: #77d9b4; }
+    .sq-honey  { background: #fbd887; }
+    .sq-lav    { background: #c3b1f0; }
+    .sq-rose   { background: #f7a2ab; }
+    .row-main { flex: 1; min-width: 0; }
+    .row-title { font-weight: 800; font-size: 0.94rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-sub { font-size: 0.8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .row-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--accent); flex-shrink: 0; }
 
-    /* Segmented mode toggle (Single vs Batch) */
+    /* Segmented toggle */
     .seg {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 4px;
       padding: 4px;
-      border-radius: 14px;
+      border-radius: 999px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
       margin-bottom: 14px;
@@ -485,94 +532,86 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 9px 10px;
-      border-radius: 10px;
-      font-size: 0.86rem;
-      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 750;
       cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease, transform 0.12s ease;
+      transition: background 0.16s ease, color 0.16s ease;
     }
     .seg button.active {
       background: var(--surface);
       color: var(--ink);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
     }
 
-    label {
+    label.fld {
       display: block;
-      font-size: 0.76rem;
-      font-weight: 700;
+      font-size: 0.74rem;
+      font-weight: 750;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      margin: 14px 0 7px;
+      margin: 14px 0 6px;
     }
-    label:first-child { margin-top: 0; }
+    label.fld:first-child { margin-top: 0; }
 
     input[type="text"], input[type="password"], input[type="number"], textarea, select {
       width: 100%;
       background: var(--surface-alt);
       color: var(--ink);
       border: 1px solid var(--border);
-      border-radius: 13px;
+      border-radius: 14px;
       padding: 12px 14px;
-      font-size: 0.94rem;
+      font-size: 0.93rem;
       font-family: inherit;
       outline: none;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      transition: border-color 0.16s ease;
     }
-    input:focus, textarea:focus, select:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
     textarea {
-      min-height: 88px;
+      min-height: 86px;
       resize: vertical;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.84rem;
-      line-height: 1.45;
+      font-size: 0.83rem;
     }
 
-    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 7px; }
     .pill {
       border: 1px solid var(--border);
-      background: var(--pill-bg);
-      color: var(--pill-ink);
-      padding: 8px 14px;
-      border-radius: 11px;
-      font-size: 0.85rem;
+      background: var(--surface-alt);
+      color: var(--ink);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.83rem;
       font-weight: 700;
       cursor: pointer;
-      user-select: none;
-      transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease;
     }
     .pill:active { transform: scale(0.95); }
     .pill.selected {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #ffffff;
-      border-color: transparent;
-      box-shadow: 0 6px 14px var(--accent-glow);
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
     }
 
-    .accent-swatches { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
     .swatch {
       display: inline-flex;
       align-items: center;
       gap: 7px;
       padding: 7px 12px;
-      border-radius: 12px;
+      border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
       color: var(--ink);
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.18s ease;
     }
-    .swatch.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
-    .swatch i { width: 14px; height: 14px; border-radius: 999px; display: inline-block; }
+    .swatch.active { border-color: var(--ink); background: var(--surface); }
+    .swatch i { width: 12px; height: 12px; border-radius: 999px; display: inline-block; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
 
     .check-row {
       display: flex;
@@ -580,15 +619,12 @@
       gap: 10px;
       margin-top: 12px;
       padding: 10px 12px;
-      border-radius: 13px;
+      border-radius: 14px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      color: var(--ink);
       cursor: pointer;
-      text-transform: none;
-      letter-spacing: 0;
     }
     .check-row input { width: 17px; height: 17px; accent-color: var(--accent); flex-shrink: 0; }
 
@@ -599,7 +635,7 @@
     }
     details.advanced summary {
       cursor: pointer;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
       color: var(--muted);
       list-style: none;
@@ -609,183 +645,200 @@
     }
     details.advanced summary::-webkit-details-marker { display: none; }
 
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
     .btn {
       border: 1px solid var(--border);
       background: var(--surface-alt);
       color: var(--ink);
-      padding: 12px 18px;
-      border-radius: 14px;
-      font-size: 0.92rem;
+      padding: 11px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
       font-weight: 750;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
       flex: 1;
-      min-width: 130px;
-      transition: transform 0.13s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, opacity 0.18s ease;
+      min-width: 120px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
-    .btn:hover:not(:disabled) { border-color: var(--accent); }
     .btn:active:not(:disabled) { transform: scale(0.96); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #ffffff;
-      border-color: transparent;
-      box-shadow: 0 8px 20px var(--accent-glow);
+      background: var(--accent);
+      color: #1a140f;
+      border-color: var(--accent);
     }
-    .btn-sm { padding: 8px 13px; border-radius: 10px; font-size: 0.8rem; flex: 0 0 auto; min-width: 0; }
+    .btn-dark {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+    .btn-sm { padding: 7px 13px; font-size: 0.79rem; flex: 0 0 auto; min-width: 0; }
     .btn-danger { color: var(--err); }
 
-    /* Media Preview Card */
     .preview-box {
       display: none;
-      margin-top: 16px;
+      margin-top: 14px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
       border-radius: 18px;
       overflow: hidden;
-      animation: viewIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: viewIn 0.2s ease;
     }
     .preview-box.open { display: block; }
-    .preview-head { display: flex; gap: 14px; padding: 14px; align-items: center; }
-    .preview-thumb {
-      width: 112px;
-      height: 68px;
-      border-radius: 12px;
-      object-fit: cover;
-      background: var(--track);
-      flex-shrink: 0;
-    }
-    .pick-thumb {
-      width: 68px;
-      height: 46px;
-      border-radius: 9px;
-      object-fit: cover;
-      background: var(--track);
-      flex-shrink: 0;
-    }
+    .preview-head { display: flex; gap: 12px; padding: 12px; align-items: center; }
+    .preview-thumb { width: 100px; height: 64px; border-radius: 12px; object-fit: cover; background: var(--track); flex-shrink: 0; }
+    .pick-thumb { width: 64px; height: 44px; border-radius: 10px; object-fit: cover; background: var(--track); flex-shrink: 0; }
     .skeleton {
-      background: linear-gradient(90deg, var(--surface-alt) 25%, var(--surface-hover) 50%, var(--surface-alt) 75%);
-      background-size: 220% 100%;
-      animation: shimmer 1.2s infinite;
+      height: 64px;
       border-radius: 12px;
-      height: 68px;
+      background: linear-gradient(90deg, var(--surface-alt) 25%, var(--surface-hover) 50%, var(--surface-alt) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.1s infinite;
     }
 
-    .range-row { display: flex; align-items: center; gap: 12px; }
+    .range-row { display: flex; align-items: center; gap: 10px; }
     .range-row input[type="range"] { flex: 1; accent-color: var(--accent); }
-    .range-row input[type="number"] { width: 76px; text-align: center; padding: 9px 8px; }
+    .range-row input[type="number"] { width: 72px; text-align: center; padding: 9px 6px; }
 
     .banner {
       margin-top: 12px;
-      padding: 11px 14px;
-      border-radius: 12px;
-      font-size: 0.85rem;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 0.83rem;
       display: none;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      animation: viewIn 0.2s ease;
+      overflow-wrap: anywhere;
     }
-    .banner.show { display: block; }
-    .banner.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
-    .banner.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
-    .banner.err { color: var(--err); border-color: color-mix(in srgb, var(--err) 35%, transparent); }
+    .banner.show { display: block; animation: viewIn 0.18s ease; }
+    .banner.ok { background: var(--ok-soft); color: var(--ok); }
+    .banner.warn { background: var(--warn-soft); color: var(--warn); }
+    .banner.err { background: var(--err-soft); color: var(--err); }
 
     .list-item {
       border: 1px solid var(--border);
       background: var(--surface-alt);
-      border-radius: 15px;
-      padding: 12px 14px;
-      margin-top: 10px;
-      animation: tileIn 0.24s ease both;
+      border-radius: 16px;
+      padding: 12px 13px;
+      margin-top: 9px;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
-    .pick-row { display: flex; gap: 11px; align-items: center; cursor: pointer; }
-    .pick-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
-    .meta-line { font-size: 0.78rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; align-items: center; }
+    .pick-row { display: flex; gap: 10px; align-items: center; cursor: pointer; }
+    .pick-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent); flex-shrink: 0; }
+    .meta-line { font-size: 0.77rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; align-items: center; }
     .tag {
-      padding: 2px 8px;
+      display: inline-block;
+      padding: 2px 9px;
       border-radius: 999px;
       background: var(--surface);
       border: 1px solid var(--border);
-      font-size: 0.71rem;
-      font-weight: 700;
+      font-size: 0.7rem;
+      font-weight: 750;
       text-transform: uppercase;
+      white-space: nowrap;
     }
-    .tag.accent { color: var(--accent); border-color: var(--accent-soft); background: var(--accent-soft); }
-    .tag.ok { color: var(--ok); }
-    .tag.err { color: var(--err); }
-    .tag.warn { color: var(--warn); }
+    .tag.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+    .tag.err { background: var(--err-soft); color: var(--err); border-color: transparent; }
+    .tag.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+    .tag.accent { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
 
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.76rem; overflow-wrap: anywhere; word-break: break-all; }
 
-    /* Floating toast */
+    .progress-track { width: 100%; height: 7px; border-radius: 999px; background: var(--track); overflow: hidden; margin-top: 10px; }
+    .progress-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.3s ease; }
+
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 88px;
-      transform: translateX(-50%) translateY(16px);
-      background: var(--hero-bg);
-      color: var(--hero-ink);
-      padding: 10px 16px;
+      bottom: calc(92px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(14px);
+      background: #1c1916;
+      color: #f6f1ea;
+      padding: 9px 16px;
       border-radius: 999px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 700;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 50;
-      max-width: calc(100% - 36px);
-      text-align: center;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+      max-width: calc(100% - 32px);
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Bottom Dock */
+    /* Floating Espresso Bottom Dock (matches design screenshots 1,2,3,6,7,8) */
     .dock {
       position: fixed;
       left: 50%;
-      bottom: 14px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
       transform: translateX(-50%);
-      width: calc(100% - 26px);
-      max-width: 520px;
-      background: color-mix(in srgb, var(--surface) 88%, transparent);
-      backdrop-filter: blur(18px);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      box-shadow: var(--shadow);
-      padding: 6px;
+      width: calc(100% - 24px);
+      max-width: 496px;
+      background: var(--dock-bg);
+      border: 1px solid var(--dock-border);
+      border-radius: 28px;
+      padding: 6px 8px;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: 1fr 1fr 56px 1fr 1fr;
+      align-items: center;
       gap: 4px;
-      z-index: 30;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+      z-index: 40;
     }
     .dock-btn {
       border: none;
       background: transparent;
-      color: var(--muted);
-      padding: 9px 6px;
-      border-radius: 16px;
-      font-size: 0.74rem;
-      font-weight: 700;
+      color: var(--dock-ink);
+      padding: 8px 4px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 650;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease, transform 0.14s ease;
+      transition: background 0.18s ease, color 0.18s ease;
     }
-    .dock-btn:active { transform: scale(0.92); }
-    .dock-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .dock-btn.active {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #ffffff;
-      box-shadow: 0 6px 14px var(--accent-glow);
+    .dock-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .dock-btn.active { background: var(--dock-active-bg); color: var(--accent); }
+    .dock-center {
+      width: 50px;
+      height: 50px;
+      margin: 0 auto;
+      border-radius: 17px;
+      border: none;
+      background: var(--dock-center-bg);
+      color: #f5efe6;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s ease, background 0.18s ease;
     }
+    .dock-center:active { transform: scale(0.92); }
+    .dock-center.active { background: var(--accent); color: #1a140f; }
+    .dock-center svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+    .dock-badge {
+      position: absolute;
+      top: -4px;
+      right: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #1a140f;
+      font-size: 0.65rem;
+      font-weight: 850;
+      display: none;
+      place-items: center;
+    }
+    .dock-badge.on { display: grid; }
 
     code {
       display: inline-block;
@@ -793,85 +846,94 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 3px 8px;
-      font-size: 0.77rem;
+      font-size: 0.75rem;
+      overflow-wrap: anywhere;
       word-break: break-all;
     }
   </style>
 </head>
 <body>
-  <!-- Android-only 3-step first-time setup wizard -->
+  <!-- Android-only 3-step onboarding matching /Downloads/design -->
   <div id="setup-overlay" class="setup-overlay">
-    <div style="display:flex;justify-content:space-between;align-items:center;max-width:460px;width:100%;margin:0 auto;">
-      <span style="font-size:0.78rem;font-weight:800;letter-spacing:0.1em;color:var(--muted);">DIONIX SETUP</span>
+    <div class="setup-top">
+      <div class="setup-brand">
+        <img src="/icon.svg" alt="" />
+        <div>Dionix <span>Studio</span></div>
+      </div>
       <button type="button" id="setup-skip" class="btn btn-sm">Skip</button>
     </div>
 
-    <div class="setup-card active" data-step="0">
-      <img src="/icon.svg" alt="Dionix" class="setup-logo" />
-      <h1 class="setup-title">Welcome to<br>Dionix</h1>
-      <p class="setup-copy">Soft themes, fast parallel downloads, media previews, and background progress notifications — all on your device.</p>
-      <label>Choose Theme</label>
-      <div class="pills" id="setup-theme-pills">
-        <button type="button" class="pill selected" data-theme-pick="dark">Soft Dark</button>
-        <button type="button" class="pill" data-theme-pick="light">Paper White</button>
+    <div class="setup-step active" data-step="0">
+      <svg viewBox="0 0 220 170" width="210" height="162" style="margin:0 auto;display:block;" aria-hidden="true">
+        <ellipse cx="110" cy="142" rx="84" ry="14" fill="#ede2d2"/>
+        <rect x="44" y="42" width="132" height="90" rx="22" fill="#fbd887" stroke="#1a1714" stroke-width="5"/>
+        <rect x="64" y="60" width="92" height="54" rx="12" fill="#1a1714"/>
+        <path d="M110 74v26m0 0-11-11m11 11 11-11" stroke="#f28533" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="58" cy="30" r="8" fill="#f28533" stroke="#1a1714" stroke-width="3"/>
+        <rect x="150" y="20" width="24" height="24" rx="7" fill="#77d9b4" stroke="#1a1714" stroke-width="3"/>
+      </svg>
+      <h1 class="setup-title">Your media lab,<br><em>in your pocket.</em></h1>
+      <p class="setup-copy">Save songs, playlists, reels, and pins cleanly on your phone with previews and live notifications.</p>
+      <div class="pills" style="justify-content:center;margin-bottom:10px;">
+        <button type="button" class="pill selected" data-theme-pick="light">Warm Light</button>
+        <button type="button" class="pill" data-theme-pick="dark">Espresso Dark</button>
       </div>
-      <label>Choose Accent Color</label>
-      <div class="accent-swatches" id="setup-accent-swatches"></div>
+      <div id="setup-accent-swatches" class="pills" style="justify-content:center;"></div>
     </div>
 
-    <div class="setup-card" data-step="1">
-      <h1 class="setup-title">Permissions &amp;<br>Engine Check</h1>
-      <p class="setup-copy">Allow notifications so you see live download progress even when you switch apps.</p>
-      <div class="list-item row-between">
-        <div>
-          <strong>Download Notifications</strong>
-          <div class="card-sub">Live bar &amp; done alerts on Android</div>
+    <div class="setup-step" data-step="1">
+      <h1 class="setup-title">Permissions &amp;<br><em>Engine check.</em></h1>
+      <p class="setup-copy">Enable notifications for live progress bars even when you switch apps.</p>
+      <div class="row-card" style="cursor:default;">
+        <div class="sq-badge sq-orange"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <div class="row-main">
+          <div class="row-title">Download Notifications</div>
+          <div class="row-sub">Live bar &amp; done alerts</div>
         </div>
         <button type="button" id="setup-notif-btn" class="btn btn-sm btn-primary">Allow</button>
       </div>
-      <div id="setup-doctor-list" style="margin-top:8px;"></div>
+      <div id="setup-doctor-list" style="text-align:left;margin-top:8px;"></div>
     </div>
 
-    <div class="setup-card" data-step="2">
-      <h1 class="setup-title">Default Format<br>&amp; Safety</h1>
-      <p class="setup-copy">Pick your go-to quality. You can change this anytime.</p>
-      <div class="pills" id="setup-preset-pills">
+    <div class="setup-step" data-step="2">
+      <h1 class="setup-title">Pick your<br><em>default quality.</em></h1>
+      <p class="setup-copy">Choose a starting format. You can switch anytime per download.</p>
+      <div class="pills" id="setup-preset-pills" style="justify-content:center;">
         <button type="button" class="pill selected" data-default="audio:mp3:320">MP3 320</button>
         <button type="button" class="pill" data-default="audio:mp3:192">MP3 192</button>
         <button type="button" class="pill" data-default="video:mp4:1080">MP4 1080p</button>
         <button type="button" class="pill" data-default="video:mp4:720">MP4 720p</button>
       </div>
-      <label class="check-row">
+      <label class="check-row" style="text-align:left;margin-top:16px;">
         <input type="checkbox" id="setup-safe-mode" checked />
-        <span>Enable Rate-Limit Safe Mode by default (gentle pacing + retries)</span>
+        <span>Enable Rate-Limit Safe Mode by default</span>
       </label>
     </div>
 
     <div class="setup-footer">
       <div class="dots" id="setup-dots"><span class="on"></span><span></span><span></span></div>
-      <div style="display:flex;gap:10px;">
-        <button type="button" id="setup-back" class="btn" style="display:none;">Back</button>
-        <button type="button" id="setup-next" class="btn btn-primary">Continue</button>
-      </div>
+      <button type="button" id="setup-next" class="swipe-cta">
+        <span class="swipe-knob"><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+        <span id="setup-cta-text">Continue</span>
+        <span class="swipe-chevrons">&rsaquo;&rsaquo;&rsaquo;</span>
+      </button>
     </div>
   </div>
 
   <div class="shell">
-    <!-- Top Bar -->
+    <!-- Top Header -->
     <header class="topbar">
-      <button id="brand-btn" class="brand" title="Dionix Home">
-        <img src="/icon.svg" alt="Dionix logo" />
-        <span class="brand-name">Dionix</span>
-        <span id="brand-ver" class="brand-ver">v0.3.0</span>
-      </button>
-      <div class="topbar-group">
-        <button id="accent-cycle" class="accent-dot-btn" title="Cycle accent color"><i></i></button>
-        <button id="theme-toggle" class="theme-pill" title="Switch Soft Dark / Paper White">
-          <svg id="theme-icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          <span id="theme-label">Dark</span>
+      <div class="greet-col">
+        <div class="date-kicker" id="date-kicker">Dionix Studio</div>
+        <h1 class="page-heading" id="page-heading">Ready to save</h1>
+      </div>
+      <div class="topbar-actions">
+        <button id="theme-toggle" class="pill-stat" title="Switch Warm Light / Espresso Dark">
+          <span id="theme-icon-txt">☀</span>
+          <span id="theme-label">Light</span>
         </button>
-        <button id="doctor-shortcut" class="icon-btn" title="Settings, Updates & Doctor">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <button id="doctor-shortcut" class="circle-btn" title="Settings & Doctor">
+          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           <span id="doctor-dot" class="status-dot"></span>
         </button>
       </div>
@@ -879,85 +941,85 @@
 
     <!-- HOME VIEW -->
     <section id="view-home" class="view active">
-      <h1 class="greeting">Ready to save media</h1>
-      <div class="progress-caption">
-        <span style="display:inline-flex;align-items:center;">
-          <span id="home-eq" class="eq"><span></span><span></span><span></span></span>
-          <span id="home-progress-text">No active downloads</span>
-        </span>
-        <strong id="home-progress-count">0 saved</strong>
-      </div>
-      <div class="progress-track"><div id="home-progress-fill" class="progress-fill"></div></div>
-
+      <!-- Signature Honey Hero Card -->
       <div class="hero-card">
-        <svg class="hero-art" viewBox="0 0 160 160" fill="none">
-          <circle cx="96" cy="64" r="52" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
-          <circle cx="96" cy="64" r="34" stroke="currentColor" stroke-width="1.2" opacity="0.7"/>
-          <path d="M22 128C48 76 92 48 148 22" stroke="currentColor" stroke-width="1.8"/>
-          <path d="M44 134C64 94 98 68 142 46" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
-        </svg>
-        <div class="hero-kicker">All platforms · Safe retries</div>
-        <h3 class="hero-title">Dionix Studio</h3>
-        <p class="hero-desc">Preview any link before saving, grab single tracks or full playlists, or smart-search across sources.</p>
-        <div class="hero-actions">
-          <button class="hero-btn primary" data-nav="link">
-            <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-            Single / Link
-          </button>
-          <button class="hero-btn" data-nav="bulk">
-            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-            Smart Bulk
-          </button>
+        <div class="hero-row">
+          <div style="min-width:0;flex:1;">
+            <div class="hero-kicker" id="home-kicker">YOUR MEDIA HUB · V0.4.0</div>
+            <h2 class="hero-title" id="home-hero-title">Paste, preview,<br>download fast.</h2>
+            <p class="hero-sub" id="home-progress-text">No active downloads</p>
+          </div>
+          <img src="/icon.svg" alt="Dionix" class="hero-mascot" />
+        </div>
+        <div class="hero-blocks" id="hero-blocks"></div>
+        <div class="hero-cta-row">
+          <button class="hero-cta" data-nav="link">Open downloader &#8599;</button>
+          <button class="hero-cta ghost" data-nav="bulk">Smart bulk</button>
         </div>
       </div>
 
-      <h2 class="section-head">Quick Presets</h2>
-      <p class="section-sub">One tap to jump into music, reels, pins, or updates.</p>
+      <!-- Quick Access Rows -->
+      <div class="sec-head">
+        <h2 class="sec-title">Quick Presets</h2>
+        <button class="sec-link" data-nav="bulk">All sources</button>
+      </div>
+      <button class="row-card" data-preset="single">
+        <div class="sq-badge sq-orange"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+        <div class="row-main">
+          <div class="row-title">Single track or video</div>
+          <div class="row-sub">Preview thumbnail, quality &amp; size before saving</div>
+        </div>
+        <span class="row-dot"></span>
+      </button>
+      <button class="row-card" data-preset="party">
+        <div class="sq-badge sq-sky"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+        <div class="row-main">
+          <div class="row-title">Party songs pack</div>
+          <div class="row-sub">20 ranked MP3s · YT Music, YouTube &amp; SoundCloud</div>
+        </div>
+      </button>
+      <button class="row-card" data-preset="pinterest">
+        <div class="sq-badge sq-rose"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>
+        <div class="row-main">
+          <div class="row-title">Pinterest boards &amp; search</div>
+          <div class="row-sub">In-process gallery-dl · zero Python binary needed</div>
+        </div>
+      </button>
 
-      <div class="tile-grid">
-        <button class="tile" data-preset="party">
-          <div class="tile-icon"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
-          <div class="tile-title">Party Songs</div>
-          <div class="tile-meta">20 MP3s · Auto</div>
-        </button>
-        <button class="tile" data-preset="lofi">
-          <div class="tile-icon"><svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></div>
-          <div class="tile-title">Chill Lofi</div>
-          <div class="tile-meta">15 MP3s · YT Music</div>
-        </button>
-        <button class="tile" data-preset="single">
-          <div class="tile-icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
-          <div class="tile-title">Single Track</div>
-          <div class="tile-meta">Preview &amp; save one</div>
-        </button>
-        <button class="tile" data-preset="playlist">
-          <div class="tile-icon"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></div>
-          <div class="tile-title">Playlist Rip</div>
-          <div class="tile-meta">Fast parallel MP3</div>
-        </button>
-        <button class="tile" data-preset="pinterest">
-          <div class="tile-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>
-          <div class="tile-title">Pinterest</div>
-          <div class="tile-meta">20 images · Search</div>
-        </button>
-        <button class="tile" data-preset="updates">
-          <div class="tile-icon"><svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></div>
-          <div class="tile-title">Updates</div>
-          <div class="tile-meta">GitHub auto-updater</div>
-        </button>
+      <!-- Activity & Pastel Trio Stats -->
+      <div class="card" style="margin-top:14px;">
+        <div class="row-between">
+          <h3 class="card-title">Your activity</h3>
+          <span style="font-size:0.82rem;font-weight:750;color:var(--accent-text);" id="home-saved-label">0 saved</span>
+        </div>
+        <div class="heat-grid" id="heat-grid"></div>
+        <div class="trio">
+          <div class="stat-tile p1">
+            <div class="stat-ico"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+            <div class="stat-num" id="stat-saved">0</div>
+            <div class="stat-lbl">Saved</div>
+          </div>
+          <div class="stat-tile p2">
+            <div class="stat-ico"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+            <div class="stat-num" id="stat-active">0</div>
+            <div class="stat-lbl">Active</div>
+          </div>
+          <div class="stat-tile p3">
+            <div class="stat-ico"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+            <div class="stat-num" id="stat-checks">-</div>
+            <div class="stat-lbl">Checks OK</div>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- LINK / SINGLE DOWNLOADER + PREVIEW VIEW -->
     <section id="view-link" class="view">
       <div class="card">
-        <div class="card-top">
+        <div class="row-between" style="margin-bottom:12px;">
           <div>
             <h2 class="card-title" id="link-title">Single Downloader</h2>
-            <p class="card-sub">Preview title, thumbnail, creator, quality, and size before downloading.</p>
-          </div>
-          <div class="badge-square">
-            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <p class="card-sub">Preview before downloading. Supports YT, IG, FB, Pinterest &amp; more.</p>
           </div>
         </div>
 
@@ -966,18 +1028,18 @@
           <button type="button" data-mode="batch">Batch / Playlist</button>
         </div>
 
-        <label for="url-input" id="url-label">Media Link</label>
-        <input id="url-single-input" type="text" placeholder="https://www.youtube.com/watch?v=... or Instagram / Pinterest link" />
-        <textarea id="url-input" style="display:none;" placeholder="https://music.youtube.com/playlist?list=...&#10;https://www.instagram.com/reel/...&#10;https://www.pinterest.com/pin/..."></textarea>
+        <label class="fld" id="url-label">Media Link</label>
+        <input id="url-single-input" type="text" placeholder="Paste a link..." />
+        <textarea id="url-input" style="display:none;" placeholder="One link per line..."></textarea>
 
-        <div class="actions" style="margin-top:12px;">
-          <button type="button" id="preview-btn" class="btn">Preview Media</button>
-          <button type="button" id="url-submit" class="btn btn-primary">Download Now</button>
+        <div class="actions">
+          <button type="button" id="preview-btn" class="btn">Preview</button>
+          <button type="button" id="url-submit" class="btn btn-primary">Download &#8599;</button>
         </div>
 
         <div id="preview-box" class="preview-box"></div>
 
-        <label>Format Preset</label>
+        <label class="fld">Format</label>
         <div class="pills" id="url-preset-pills">
           <button type="button" class="pill selected" data-media="video" data-fmt="mp4">MP4 Video</button>
           <button type="button" class="pill" data-media="audio" data-fmt="mp3">MP3 Music</button>
@@ -986,10 +1048,10 @@
         </div>
 
         <details class="advanced">
-          <summary><span>Advanced (quality, cookies, proxy, rate-limit safe mode)</span><span>+</span></summary>
+          <summary><span>Advanced options</span><span>+</span></summary>
           <div class="grid-2" style="margin-top:10px;">
             <div>
-              <label for="url-media">Type</label>
+              <label class="fld" for="url-media">Type</label>
               <select id="url-media">
                 <option value="video">Video</option>
                 <option value="audio">Audio</option>
@@ -997,11 +1059,11 @@
               </select>
             </div>
             <div>
-              <label for="url-format">Format</label>
+              <label class="fld" for="url-format">Format</label>
               <select id="url-format"></select>
             </div>
             <div>
-              <label for="url-quality">Quality</label>
+              <label class="fld" for="url-quality">Quality</label>
               <select id="url-quality">
                 <option value="best">Best available</option>
                 <option value="1080">1080p</option>
@@ -1013,15 +1075,15 @@
               </select>
             </div>
             <div>
-              <label for="url-jobs">Parallel workers</label>
+              <label class="fld" for="url-jobs">Workers</label>
               <input id="url-jobs" type="number" min="1" max="16" value="4" />
             </div>
             <div>
-              <label for="url-limit">Playlist limit (0 = all)</label>
+              <label class="fld" for="url-limit">Playlist limit</label>
               <input id="url-limit" type="number" min="0" value="0" />
             </div>
             <div>
-              <label for="url-cookies">Browser cookies</label>
+              <label class="fld" for="url-cookies">Browser cookies</label>
               <select id="url-cookies">
                 <option value="">None</option>
                 <option value="chrome">Chrome</option>
@@ -1032,54 +1094,46 @@
               </select>
             </div>
             <div>
-              <label for="url-proxy">Proxy URL (optional)</label>
+              <label class="fld" for="url-proxy">Proxy URL</label>
               <input id="url-proxy" type="text" placeholder="http://127.0.0.1:8080" />
             </div>
             <div>
-              <label for="url-sleep">Pause seconds</label>
+              <label class="fld" for="url-sleep">Pause (sec)</label>
               <input id="url-sleep" type="number" min="0" max="60" step="0.5" value="0" />
             </div>
           </div>
           <label class="check-row">
             <input type="checkbox" id="url-safe-mode" />
-            <span>Rate-Limit Safe Mode (slower pacing, backoff retries, max 2 workers)</span>
+            <span>Rate-Limit Safe Mode (gentle pacing &amp; backoff retries)</span>
           </label>
         </details>
-
         <div id="url-banner" class="banner"></div>
       </div>
     </section>
 
-    <!-- SMART BULK VIEW -->
+    <!-- SMART BULK SEARCH VIEW -->
     <section id="view-bulk" class="view">
       <div class="card">
-        <div class="card-top">
-          <div>
-            <h2 class="card-title">Smart Bulk Search</h2>
-            <p class="card-sub">Find, rank, deduplicate, and preview thumbnails before downloading.</p>
-          </div>
-          <div class="badge-square">
-            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-          </div>
-        </div>
+        <h2 class="card-title">Smart Bulk Search</h2>
+        <p class="card-sub">Search, rank, deduplicate, and preview thumbnails before saving.</p>
 
-        <label for="search-query">What do you need?</label>
-        <input id="search-query" type="text" placeholder="party songs, chill lofi, gym phonk, desk setup..." />
+        <label class="fld" for="search-query">What do you need?</label>
+        <input id="search-query" type="text" placeholder="party songs, lofi beats, meme sfx, desk setup..." />
 
-        <label for="search-count">How many items?</label>
+        <label class="fld">How many items?</label>
         <div class="range-row">
           <input id="search-count-range" type="range" min="1" max="60" value="15" />
           <input id="search-count" type="number" min="1" max="100" value="15" />
         </div>
 
-        <label>Media Type</label>
+        <label class="fld">Media Type</label>
         <div class="pills" id="search-media-pills">
           <button type="button" class="pill selected" data-media="audio">Songs / Audio</button>
           <button type="button" class="pill" data-media="video">Videos</button>
           <button type="button" class="pill" data-media="image">Images</button>
         </div>
 
-        <label>Sources</label>
+        <label class="fld">Sources</label>
         <div class="pills" id="source-chips">
           <button type="button" class="pill selected" data-source="auto">Auto</button>
           <button type="button" class="pill" data-source="ytmusic">YT Music</button>
@@ -1089,23 +1143,23 @@
         </div>
 
         <details class="advanced">
-          <summary><span>Format, safe mode &amp; optional AI query expansion</span><span>+</span></summary>
+          <summary><span>Format, safe mode &amp; AI expansion</span><span>+</span></summary>
           <div class="grid-2" style="margin-top:10px;">
             <div>
-              <label for="search-format">Format</label>
+              <label class="fld" for="search-format">Format</label>
               <select id="search-format"></select>
             </div>
             <div>
-              <label for="search-jobs">Parallel workers</label>
+              <label class="fld" for="search-jobs">Workers</label>
               <input id="search-jobs" type="number" min="1" max="16" value="4" />
             </div>
             <div>
-              <label for="search-llm">AI Query Expansion</label>
+              <label class="fld" for="search-llm">AI Query Expansion</label>
               <select id="search-llm">
                 <option value="">Use saved default</option>
-                <option value="none">Off (Heuristic only)</option>
-                <option value="auto">Auto (Gemini/OpenAI/Ollama)</option>
-                <option value="ollama">Ollama (Local)</option>
+                <option value="none">Off (Heuristic)</option>
+                <option value="auto">Auto</option>
+                <option value="ollama">Ollama</option>
                 <option value="gemini">Gemini</option>
                 <option value="openai">OpenAI</option>
               </select>
@@ -1113,16 +1167,13 @@
           </div>
           <label class="check-row">
             <input type="checkbox" id="search-safe-mode" />
-            <span>Rate-Limit Safe Mode (gentle pacing &amp; retry backoff)</span>
+            <span>Rate-Limit Safe Mode</span>
           </label>
-          <div style="margin-top:10px;">
-            <button type="button" id="open-keys-btn" class="btn btn-sm">Configure API Keys &amp; AI</button>
-          </div>
         </details>
 
         <div class="actions">
           <button id="search-preview-btn" class="btn">Preview Picks</button>
-          <button id="search-direct-btn" class="btn btn-primary">Download All</button>
+          <button id="search-direct-btn" class="btn btn-primary">Download All &#8599;</button>
         </div>
         <div id="search-banner" class="banner"></div>
       </div>
@@ -1130,13 +1181,13 @@
       <div id="preview-card" class="card" style="display:none;">
         <div class="row-between">
           <div>
-            <h3 class="card-title" style="font-size:1.05rem;">Ranked Picks</h3>
+            <h3 class="card-title">Ranked Picks</h3>
             <p class="card-sub" id="preview-meta"></p>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button id="select-all-btn" class="btn btn-sm">All</button>
             <button id="select-none-btn" class="btn btn-sm">None</button>
-            <button id="download-selected-btn" class="btn btn-primary btn-sm">Download Selected</button>
+            <button id="download-selected-btn" class="btn btn-primary btn-sm">Save Selected</button>
           </div>
         </div>
         <div id="preview-list"></div>
@@ -1147,9 +1198,9 @@
     <section id="view-files" class="view">
       <div class="card">
         <div class="row-between">
-          <div>
-            <h2 class="card-title" style="font-size:1.1rem;">Queue</h2>
-            <p class="card-sub" id="output-dir-label"></p>
+          <div style="min-width:0;flex:1;">
+            <h2 class="card-title">Queue</h2>
+            <p class="card-sub mono" id="output-dir-label"></p>
           </div>
           <button id="refresh-queue-btn" class="btn btn-sm">Refresh</button>
         </div>
@@ -1158,9 +1209,9 @@
 
       <div class="card">
         <div class="row-between">
-          <div>
-            <h2 class="card-title" style="font-size:1.1rem;">Saved Files</h2>
-            <p class="card-sub">Tap Save to store a copy in your device Downloads folder.</p>
+          <div style="min-width:0;flex:1;">
+            <h2 class="card-title">Saved Files</h2>
+            <p class="card-sub">Tap Save to copy into your Downloads/Dionix folder.</p>
           </div>
           <button id="refresh-files-btn" class="btn btn-sm">Refresh</button>
         </div>
@@ -1170,97 +1221,65 @@
 
     <!-- SETTINGS, UPDATER & DOCTOR VIEW -->
     <section id="view-doctor" class="view">
-      <!-- Appearance -->
       <div class="card">
-        <h2 class="card-title" style="font-size:1.1rem;">Appearance &amp; Color</h2>
-        <p class="card-sub">Low-eye-strain themes with custom accent colors.</p>
-        <label>Accent Palette</label>
-        <div class="accent-swatches" id="settings-accent-swatches"></div>
+        <h2 class="card-title">Appearance</h2>
+        <p class="card-sub">Choose a warm accent color for buttons and highlights.</p>
+        <div class="pills" id="settings-accent-swatches" style="margin-top:12px;"></div>
       </div>
 
-      <!-- In-App GitHub Updater -->
       <div class="card">
         <div class="row-between">
-          <div>
-            <h2 class="card-title" style="font-size:1.1rem;">App Updater</h2>
-            <p class="card-sub">Fetches the latest release directly from GitHub (<span class="mono">dionehyeh/dionix</span>).</p>
+          <div style="min-width:0;flex:1;">
+            <h2 class="card-title">App Updater</h2>
+            <p class="card-sub">Checks GitHub Releases (<span class="mono">dionehyeh/dionix</span>).</p>
           </div>
-          <span id="update-badge" class="tag accent">v0.3.0</span>
+          <span id="update-badge" class="tag accent">v0.4.0</span>
         </div>
-        <div id="update-body" class="list-item" style="margin-top:12px;">Checking release info on tap.</div>
+        <div id="update-body" class="list-item" style="margin-top:12px;">Tap Check to look for updates.</div>
         <label id="update-deps-wrap" class="check-row" style="margin-top:10px;">
           <input type="checkbox" id="update-deps-check" />
           <span>Also upgrade yt-dlp, yt-dlp-ejs &amp; gallery-dl</span>
         </label>
         <div class="actions">
-          <button type="button" id="check-update-btn" class="btn">Check for Updates</button>
+          <button type="button" id="check-update-btn" class="btn">Check</button>
           <button type="button" id="apply-update-btn" class="btn btn-primary" disabled>Update Now</button>
         </div>
         <div id="update-banner" class="banner"></div>
       </div>
 
-      <!-- API Keys -->
       <div class="card">
-        <h2 class="card-title" style="font-size:1.1rem;">API Keys &amp; AI Search</h2>
-        <p class="card-sub">Stored locally on device. Keys are never sent back in plain text.</p>
-
-        <label for="cfg-provider">Default AI Query Expansion</label>
+        <h2 class="card-title">API Keys &amp; AI Search</h2>
+        <p class="card-sub">Stored locally. Never sent back in plain text.</p>
+        <label class="fld" for="cfg-provider">Default AI Expansion</label>
         <select id="cfg-provider">
-          <option value="none">Off (Built-in heuristic expansion)</option>
+          <option value="none">Off (Heuristic)</option>
           <option value="auto">Auto (Gemini → OpenAI → Ollama)</option>
           <option value="gemini">Gemini</option>
           <option value="openai">OpenAI-compatible</option>
           <option value="ollama">Ollama (Local)</option>
         </select>
-
         <div class="grid-2" style="margin-top:8px;">
-          <div>
-            <label for="cfg-yt-key">YouTube Data API v3 Key <span id="hint-yt" style="font-weight:500;"></span></label>
-            <input id="cfg-yt-key" type="password" autocomplete="off" placeholder="Optional fast YT search key" />
-          </div>
-          <div>
-            <label for="cfg-gemini-key">Gemini API Key <span id="hint-gemini" style="font-weight:500;"></span></label>
-            <input id="cfg-gemini-key" type="password" autocomplete="off" placeholder="AIza..." />
-          </div>
-          <div>
-            <label for="cfg-gemini-model">Gemini Model</label>
-            <input id="cfg-gemini-model" type="text" placeholder="gemini-2.0-flash" />
-          </div>
-          <div>
-            <label for="cfg-openai-key">OpenAI API Key <span id="hint-openai" style="font-weight:500;"></span></label>
-            <input id="cfg-openai-key" type="password" autocomplete="off" placeholder="sk-..." />
-          </div>
-          <div>
-            <label for="cfg-openai-base">OpenAI Base URL</label>
-            <input id="cfg-openai-base" type="text" placeholder="https://api.openai.com/v1" />
-          </div>
-          <div>
-            <label for="cfg-openai-model">OpenAI Model</label>
-            <input id="cfg-openai-model" type="text" placeholder="gpt-4o-mini" />
-          </div>
-          <div>
-            <label for="cfg-ollama-url">Ollama URL</label>
-            <input id="cfg-ollama-url" type="text" placeholder="http://127.0.0.1:11434" />
-          </div>
-          <div>
-            <label for="cfg-ollama-model">Ollama Model</label>
-            <input id="cfg-ollama-model" type="text" placeholder="llama3.2" />
-          </div>
+          <div><label class="fld">YouTube API Key <span id="hint-yt"></span></label><input id="cfg-yt-key" type="password" autocomplete="off" placeholder="Optional" /></div>
+          <div><label class="fld">Gemini Key <span id="hint-gemini"></span></label><input id="cfg-gemini-key" type="password" autocomplete="off" placeholder="AIza..." /></div>
+          <div><label class="fld">Gemini Model</label><input id="cfg-gemini-model" type="text" placeholder="gemini-2.0-flash" /></div>
+          <div><label class="fld">OpenAI Key <span id="hint-openai"></span></label><input id="cfg-openai-key" type="password" autocomplete="off" placeholder="sk-..." /></div>
+          <div><label class="fld">OpenAI Base URL</label><input id="cfg-openai-base" type="text" placeholder="https://api.openai.com/v1" /></div>
+          <div><label class="fld">OpenAI Model</label><input id="cfg-openai-model" type="text" placeholder="gpt-4o-mini" /></div>
+          <div><label class="fld">Ollama URL</label><input id="cfg-ollama-url" type="text" placeholder="http://127.0.0.1:11434" /></div>
+          <div><label class="fld">Ollama Model</label><input id="cfg-ollama-model" type="text" placeholder="llama3.2" /></div>
         </div>
-
         <div class="actions">
-          <button type="button" id="save-cfg-btn" class="btn btn-primary">Save Settings</button>
-          <button type="button" id="clear-keys-btn" class="btn btn-danger">Clear Saved Keys</button>
+          <button type="button" id="save-cfg-btn" class="btn btn-dark">Save Settings</button>
+          <button type="button" id="clear-keys-btn" class="btn btn-danger">Clear Keys</button>
         </div>
         <div id="cfg-banner" class="banner"></div>
       </div>
 
-      <!-- System Doctor -->
       <div class="card">
         <div class="row-between">
           <div>
-            <h2 class="card-title" style="font-size:1.1rem;">System Doctor</h2>
-            <p class="card-sub">Runtime health for yt-dlp, EJS, JS runtime, gallery-dl, ffmpeg, SSL, and storage.</p>
+            <h2 class="card-title">System Doctor</h2>
+            <p class="card-sub">Health checks for yt-dlp, EJS, JS runtime, ffmpeg &amp; SSL.</p>
           </div>
           <button id="refresh-doctor-btn" class="btn btn-sm">Re-check</button>
         </div>
@@ -1271,23 +1290,27 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- Bottom Navigation -->
+  <!-- Floating Espresso Bottom Dock -->
   <nav class="dock">
     <button class="dock-btn active" data-tab="home">
-      <svg viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
       Home
-    </button>
-    <button class="dock-btn" data-tab="link">
-      <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-      Link
     </button>
     <button class="dock-btn" data-tab="bulk">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
       Bulk
     </button>
+    <button class="dock-center" data-tab="link" title="Single / Batch Download">
+      <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      <span id="dock-badge" class="dock-badge"></span>
+    </button>
     <button class="dock-btn" data-tab="files">
       <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       Files
+    </button>
+    <button class="dock-btn" data-tab="doctor">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      You
     </button>
   </nav>
 
@@ -1302,14 +1325,20 @@
       image: ["original", "jpg", "png"],
     };
     const ACCENTS = [
-      { id: "iris", label: "Iris", grad: "linear-gradient(135deg,#7c8cff,#38bdf8)" },
-      { id: "emerald", label: "Emerald", grad: "linear-gradient(135deg,#34d399,#14b8a6)" },
-      { id: "coral", label: "Coral", grad: "linear-gradient(135deg,#fb7185,#fb923c)" },
-      { id: "amber", label: "Amber", grad: "linear-gradient(135deg,#f5b041,#eab308)" },
-      { id: "ocean", label: "Ocean", grad: "linear-gradient(135deg,#38bdf8,#818cf8)" },
-      { id: "mono", label: "Slate", grad: "linear-gradient(135deg,#94a3b8,#475569)" },
+      { id: "tangerine", label: "Tangerine", hex: "#f28533" },
+      { id: "honey", label: "Honey", hex: "#d99b1e" },
+      { id: "sage", label: "Sage", hex: "#2f9e73" },
+      { id: "sky", label: "Sky", hex: "#3b8fd9" },
+      { id: "berry", label: "Berry", hex: "#cf4f6f" },
     ];
-    let appMeta = { version: "0.3.0", platform: HAS_BRIDGE ? "android" : "desktop", install_mode: "unknown" };
+    const TAB_TITLES = {
+      home: "Ready to save",
+      link: "Downloader",
+      bulk: "Smart Search",
+      files: "Queue & Files",
+      doctor: "Settings",
+    };
+    let appMeta = { version: "0.4.0", platform: HAS_BRIDGE ? "android" : "desktop", install_mode: "unknown" };
     let currentTab = "home";
     let linkMode = "single";
     let searchMedia = "audio";
@@ -1323,13 +1352,11 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
     }
-
     function esc(v) {
       return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
-
     function fmtDuration(sec) {
       if (sec == null || isNaN(sec)) return "";
       const s = Math.round(sec);
@@ -1338,7 +1365,6 @@
       const r = s % 60;
       return h ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}` : `${m}:${String(r).padStart(2, "0")}`;
     }
-
     function fmtBytes(bytes) {
       if (!bytes) return "";
       const units = ["B", "KB", "MB", "GB"];
@@ -1347,58 +1373,49 @@
       return `${n.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
     }
 
-    // Theme + Accent handling (Soft Dark default, Paper White optional)
+    // Nice date kicker like the reference design
+    try {
+      const d = new Date();
+      document.getElementById("date-kicker").textContent = d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+    } catch {}
+
+    // Render hero progress blocks & empty heatmap
+    const heroBlocksEl = document.getElementById("hero-blocks");
+    heroBlocksEl.innerHTML = Array.from({ length: 12 }, () => "<span></span>").join("");
+    const heatEl = document.getElementById("heat-grid");
+    heatEl.innerHTML = Array.from({ length: 28 }, () => '<div class="heat-cell"></div>').join("");
+
+    // Theme + Accent (Light warm cream default, Espresso Dark toggle)
     function applyTheme(theme) {
       const dark = theme === "dark";
-      const bgHex = dark ? "#14171d" : "#f4f2ec";
       document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
       localStorage.setItem("dionix_theme", dark ? "dark" : "light");
-      document.getElementById("theme-label").textContent = dark ? "Dark" : "White";
-      document.getElementById("meta-theme-color").setAttribute("content", bgHex);
-      document.getElementById("theme-icon").innerHTML = dark
-        ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
-        : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>';
+      document.getElementById("theme-label").textContent = dark ? "Dark" : "Light";
+      document.getElementById("theme-icon-txt").textContent = dark ? "☾" : "☀";
+      document.getElementById("meta-theme-color").setAttribute("content", dark ? "#11100e" : "#faf3ea");
       if (HAS_BRIDGE && typeof window.AndroidBridge.setTheme === "function") {
         window.AndroidBridge.setTheme(dark);
       }
-      document.querySelectorAll("[data-theme-pick]").forEach((b) => {
-        b.classList.toggle("selected", b.dataset.themePick === (dark ? "dark" : "light"));
-      });
+      document.querySelectorAll("[data-theme-pick]").forEach((b) => b.classList.toggle("selected", b.dataset.themePick === (dark ? "dark" : "light")));
     }
-
     function applyAccent(accent) {
-      const chosen = ACCENTS.find((a) => a.id === accent) ? accent : "iris";
-      document.documentElement.setAttribute("data-accent", chosen);
-      localStorage.setItem("dionix_accent", chosen);
-      document.querySelectorAll(".swatch").forEach((s) => s.classList.toggle("active", s.dataset.accent === chosen));
+      const valid = ACCENTS.some((a) => a.id === accent) ? accent : "tangerine";
+      document.documentElement.setAttribute("data-accent", valid);
+      localStorage.setItem("dionix_accent", valid);
+      document.querySelectorAll(".swatch").forEach((s) => s.classList.toggle("active", s.dataset.accent === valid));
     }
-
-    function renderSwatches(containerId) {
-      const el = document.getElementById(containerId);
-      el.innerHTML = ACCENTS.map((a) =>
-        `<button type="button" class="swatch" data-accent="${a.id}"><i style="background:${a.grad}"></i>${a.label}</button>`
-      ).join("");
-      el.querySelectorAll(".swatch").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          applyAccent(btn.dataset.accent);
-          toast(`Accent: ${btn.textContent.trim()}`);
-        });
-      });
+    function renderSwatches(id) {
+      const el = document.getElementById(id);
+      el.innerHTML = ACCENTS.map((a) => `<button type="button" class="swatch" data-accent="${a.id}"><i style="background:${a.hex}"></i>${a.label}</button>`).join("");
+      el.querySelectorAll(".swatch").forEach((b) => b.addEventListener("click", () => { applyAccent(b.dataset.accent); toast(`Color: ${b.textContent.trim()}`); }));
     }
-
     renderSwatches("setup-accent-swatches");
     renderSwatches("settings-accent-swatches");
-    applyTheme(localStorage.getItem("dionix_theme") || "dark");
-    applyAccent(localStorage.getItem("dionix_accent") || "iris");
+    applyTheme(localStorage.getItem("dionix_theme") || "light");
+    applyAccent(localStorage.getItem("dionix_accent") || "tangerine");
 
     document.getElementById("theme-toggle").addEventListener("click", () => {
       applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
-    });
-    document.getElementById("accent-cycle").addEventListener("click", () => {
-      const cur = localStorage.getItem("dionix_accent") || "iris";
-      const next = ACCENTS[(ACCENTS.findIndex((a) => a.id === cur) + 1) % ACCENTS.length];
-      applyAccent(next.id);
-      toast(`Accent: ${next.label}`);
     });
 
     async function apiFetch(url, options = {}) {
@@ -1417,34 +1434,29 @@
       el.textContent = msg;
       el.className = `banner show ${kind}`;
     }
-
     function populateFormats(media, selectId) {
       const sel = document.getElementById(selectId);
-      const list = FORMATS[media] || FORMATS.video;
-      sel.innerHTML = list.map((f) => `<option value="${f}">${f}</option>`).join("");
+      sel.innerHTML = (FORMATS[media] || FORMATS.video).map((f) => `<option value="${f}">${f}</option>`).join("");
     }
-
     function switchTab(name) {
       currentTab = name;
       document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${name}`));
-      document.querySelectorAll(".dock-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+      document.querySelectorAll(".dock-btn, .dock-center").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+      document.getElementById("page-heading").textContent = TAB_TITLES[name] || "Dionix";
       if (name === "files" || name === "home") { loadJobs(); loadFiles(); }
       if (name === "doctor") { loadConfig(); loadDoctor(); }
     }
-
-    document.getElementById("brand-btn").addEventListener("click", () => switchTab("home"));
     document.getElementById("doctor-shortcut").addEventListener("click", () => switchTab("doctor"));
-    document.querySelectorAll(".dock-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.querySelectorAll(".dock-btn, .dock-center").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
     document.querySelectorAll("[data-nav]").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.nav)));
 
-    // Android-only first-time setup wizard
+    // Android-only onboarding
     const setupOverlay = document.getElementById("setup-overlay");
     function setSetupStep(idx) {
       setupStep = Math.max(0, Math.min(2, idx));
-      document.querySelectorAll(".setup-card").forEach((c) => c.classList.toggle("active", Number(c.dataset.step) === setupStep));
+      document.querySelectorAll(".setup-step").forEach((c) => c.classList.toggle("active", Number(c.dataset.step) === setupStep));
       document.querySelectorAll("#setup-dots span").forEach((d, i) => d.classList.toggle("on", i === setupStep));
-      document.getElementById("setup-back").style.display = setupStep > 0 ? "inline-flex" : "none";
-      document.getElementById("setup-next").textContent = setupStep === 2 ? "Start Using Dionix" : "Continue";
+      document.getElementById("setup-cta-text").textContent = setupStep === 2 ? "Start using Dionix" : "Continue";
     }
     function closeSetup() {
       localStorage.setItem("dionix_android_setup_done", "1");
@@ -1454,9 +1466,7 @@
         document.getElementById("search-safe-mode").checked = true;
       }
     }
-    document.querySelectorAll("[data-theme-pick]").forEach((btn) => {
-      btn.addEventListener("click", () => applyTheme(btn.dataset.themePick));
-    });
+    document.querySelectorAll("[data-theme-pick]").forEach((b) => b.addEventListener("click", () => applyTheme(b.dataset.themePick)));
     document.querySelectorAll("#setup-preset-pills .pill").forEach((pill) => {
       pill.addEventListener("click", () => {
         document.querySelectorAll("#setup-preset-pills .pill").forEach((p) => p.classList.toggle("selected", p === pill));
@@ -1469,52 +1479,39 @@
       if (HAS_BRIDGE && typeof window.AndroidBridge.requestNotificationPermission === "function") {
         window.AndroidBridge.requestNotificationPermission();
         toast("Notification permission requested.");
-      } else {
-        toast("Notifications managed by your device.");
       }
     });
     document.getElementById("setup-skip").addEventListener("click", closeSetup);
-    document.getElementById("setup-back").addEventListener("click", () => setSetupStep(setupStep - 1));
-    document.getElementById("setup-next").addEventListener("click", () => {
-      if (setupStep < 2) setSetupStep(setupStep + 1);
-      else closeSetup();
-    });
+    document.getElementById("setup-next").addEventListener("click", () => { if (setupStep < 2) setSetupStep(setupStep + 1); else closeSetup(); });
 
-    // Link mode toggle (Single Item vs Batch / Playlist)
+    // Single vs Batch toggle
     function setLinkMode(mode) {
       linkMode = mode;
       document.querySelectorAll("#link-mode-seg button").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
       const isSingle = mode === "single";
       document.getElementById("url-single-input").style.display = isSingle ? "block" : "none";
       document.getElementById("url-input").style.display = isSingle ? "none" : "block";
-      document.getElementById("link-title").textContent = isSingle ? "Single Downloader" : "Batch & Playlist Downloader";
-      document.getElementById("url-label").textContent = isSingle ? "Media Link" : "Link(s) — one per line";
+      document.getElementById("link-title").textContent = isSingle ? "Single Downloader" : "Batch & Playlist";
+      document.getElementById("url-label").textContent = isSingle ? "Media Link" : "Links (one per line)";
     }
     document.querySelectorAll("#link-mode-seg button").forEach((b) => b.addEventListener("click", () => setLinkMode(b.dataset.mode)));
 
-    // Quick presets on Home
+    // Presets
     document.querySelectorAll("[data-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const p = btn.dataset.preset;
-        if (p === "updates") { switchTab("doctor"); checkUpdates(); return; }
-        if (p === "party" || p === "lofi" || p === "pinterest") {
-          document.getElementById("search-query").value = p === "party" ? "party songs" : p === "lofi" ? "chill lofi beats" : "minimalist desk setup";
-          const count = p === "lofi" ? 15 : 20;
-          document.getElementById("search-count").value = count;
-          document.getElementById("search-count-range").value = count;
+        if (p === "party" || p === "pinterest") {
+          document.getElementById("search-query").value = p === "party" ? "party songs" : "minimalist desk setup";
+          document.getElementById("search-count").value = 20;
+          document.getElementById("search-count-range").value = 20;
           setSearchMedia(p === "pinterest" ? "image" : "audio");
-          selectSources(p === "lofi" ? ["ytmusic"] : p === "pinterest" ? ["pinterest"] : ["auto"]);
+          selectSources(p === "pinterest" ? ["pinterest"] : ["auto"]);
           switchTab("bulk");
-        } else if (p === "single") {
+        } else {
           setLinkMode("single");
           setUrlPreset("audio", "mp3");
           switchTab("link");
           document.getElementById("url-single-input").focus();
-        } else {
-          setLinkMode("batch");
-          setUrlPreset("audio", "mp3");
-          switchTab("link");
-          document.getElementById("url-input").focus();
         }
       });
     });
@@ -1523,13 +1520,9 @@
       document.getElementById("url-media").value = media;
       populateFormats(media, "url-format");
       document.getElementById("url-format").value = fmt;
-      document.querySelectorAll("#url-preset-pills .pill").forEach((p) => {
-        p.classList.toggle("selected", p.dataset.media === media && p.dataset.fmt === fmt);
-      });
+      document.querySelectorAll("#url-preset-pills .pill").forEach((p) => p.classList.toggle("selected", p.dataset.media === media && p.dataset.fmt === fmt));
     }
-    document.querySelectorAll("#url-preset-pills .pill").forEach((pill) => {
-      pill.addEventListener("click", () => setUrlPreset(pill.dataset.media, pill.dataset.fmt));
-    });
+    document.querySelectorAll("#url-preset-pills .pill").forEach((p) => p.addEventListener("click", () => setUrlPreset(p.dataset.media, p.dataset.fmt)));
     document.getElementById("url-media").addEventListener("change", (e) => populateFormats(e.target.value, "url-format"));
     populateFormats("video", "url-format");
     document.getElementById("url-format").value = "mp4";
@@ -1539,9 +1532,7 @@
       populateFormats(media, "search-format");
       document.querySelectorAll("#search-media-pills .pill").forEach((p) => p.classList.toggle("selected", p.dataset.media === media));
     }
-    document.querySelectorAll("#search-media-pills .pill").forEach((pill) => {
-      pill.addEventListener("click", () => setSearchMedia(pill.dataset.media));
-    });
+    document.querySelectorAll("#search-media-pills .pill").forEach((p) => p.addEventListener("click", () => setSearchMedia(p.dataset.media)));
     populateFormats("audio", "search-format");
 
     function selectSources(list) {
@@ -1573,17 +1564,16 @@
         : document.getElementById("url-input").value.trim();
     }
 
-    // Media Preview
+    // Preview
     document.getElementById("preview-btn").addEventListener("click", async () => {
-      const raw = activeUrlText();
-      const firstUrl = raw.split(/\r?\n/).map((s) => s.trim()).find(Boolean);
+      const firstUrl = activeUrlText().split(/\r?\n/).map((s) => s.trim()).find(Boolean);
       if (!firstUrl) return showBanner("url-banner", "Paste a link first.", "err");
       const box = document.getElementById("preview-box");
       const btn = document.getElementById("preview-btn");
       btn.disabled = true;
       btn.textContent = "Loading...";
       box.className = "preview-box open";
-      box.innerHTML = '<div style="padding:14px;"><div class="skeleton"></div></div>';
+      box.innerHTML = '<div style="padding:12px;"><div class="skeleton"></div></div>';
       try {
         const d = await apiFetch("/api/preview", {
           method: "POST",
@@ -1594,40 +1584,24 @@
             proxy: document.getElementById("url-proxy").value.trim() || null,
           }),
         });
-        const thumbHtml = d.thumbnail
-          ? `<img class="preview-thumb" src="${esc(d.thumbnail)}" alt="" onerror="this.style.display='none'" />`
-          : "";
-        const metaTags = [
+        const thumb = d.thumbnail ? `<img class="preview-thumb" src="${esc(d.thumbnail)}" alt="" onerror="this.style.display='none'" />` : "";
+        const tags = [
           `<span class="tag accent">${esc(d.platform)}</span>`,
           `<span class="tag">${esc(d.is_playlist ? `${d.entry_count} items` : "single")}</span>`,
           d.duration != null ? `<span>${fmtDuration(d.duration)}</span>` : "",
-          d.best_size_bytes ? `<span>~${fmtBytes(d.best_size_bytes)} max</span>` : "",
+          d.best_size_bytes ? `<span>~${fmtBytes(d.best_size_bytes)}</span>` : "",
         ].filter(Boolean).join("");
-        const heightsHtml = (d.video_heights || []).length
-          ? `<div style="padding:0 14px 12px;display:flex;gap:6px;flex-wrap:wrap;">${d.video_heights.map((h) => `<button type="button" class="tag" style="cursor:pointer;" onclick="pickQuality('${h}')">${h}p</button>`).join("")}</div>`
+        const heights = (d.video_heights || []).length
+          ? `<div style="padding:0 12px 12px;display:flex;gap:6px;flex-wrap:wrap;">${d.video_heights.map((h) => `<button type="button" class="tag" style="cursor:pointer;" onclick="pickQuality('${h}')">${h}p</button>`).join("")}</div>`
           : "";
-        const sampleHtml = (d.entries_sample || []).length
-          ? `<div style="padding:0 14px 12px;font-size:0.8rem;color:var(--muted);">${d.entries_sample.slice(0, 4).map((s, i) => `<div>${i + 1}. ${esc(s.title)}</div>`).join("")}</div>`
-          : "";
-        box.innerHTML = `
-          <div class="preview-head">
-            ${thumbHtml}
-            <div style="min-width:0;flex:1;">
-              <div style="font-weight:800;font-size:0.95rem;line-height:1.3;">${esc(d.title)}</div>
-              ${d.uploader ? `<div style="font-size:0.8rem;color:var(--muted);margin-top:2px;">${esc(d.uploader)}</div>` : ""}
-              <div class="meta-line">${metaTags}</div>
-            </div>
-          </div>
-          ${heightsHtml}
-          ${sampleHtml}
-        `;
+        box.innerHTML = `<div class="preview-head">${thumb}<div style="min-width:0;flex:1;"><div style="font-weight:800;font-size:0.93rem;">${esc(d.title)}</div>${d.uploader ? `<div style="font-size:0.79rem;color:var(--muted);">${esc(d.uploader)}</div>` : ""}<div class="meta-line">${tags}</div></div></div>${heights}`;
         showBanner("url-banner", d.warnings?.length ? d.warnings.join(" | ") : "Preview ready.", d.warnings?.length ? "warn" : "ok");
       } catch (err) {
         box.className = "preview-box";
         showBanner("url-banner", err.message, "err");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Preview Media";
+        btn.textContent = "Preview";
       }
     });
 
@@ -1638,7 +1612,7 @@
       toast(`Selected ${h}p MP4`);
     };
 
-    // Submit Single / Batch URL job
+    // Submit download job
     document.getElementById("url-submit").addEventListener("click", async () => {
       const urls = activeUrlText();
       if (!urls) return showBanner("url-banner", "Paste at least one link.", "err");
@@ -1660,18 +1634,18 @@
           }),
         });
         if (HAS_BRIDGE && typeof window.AndroidBridge.onJobStarted === "function") window.AndroidBridge.onJobStarted();
-        showBanner("url-banner", `Started job ${data.job.id}.`, "ok");
         toast("Download started");
-        setTimeout(() => switchTab("files"), 350);
+        showBanner("url-banner", `Started job ${data.job.id}.`, "ok");
+        setTimeout(() => switchTab("files"), 300);
       } catch (err) {
         showBanner("url-banner", err.message, "err");
       }
     });
 
-    // Smart Search Preview & Download
+    // Bulk search preview
     document.getElementById("search-preview-btn").addEventListener("click", async () => {
       const query = document.getElementById("search-query").value.trim();
-      if (!query) return showBanner("search-banner", "Type what you want to download.", "err");
+      if (!query) return showBanner("search-banner", "Type a search query.", "err");
       const btn = document.getElementById("search-preview-btn");
       btn.disabled = true;
       btn.textContent = "Searching...";
@@ -1691,15 +1665,14 @@
         document.getElementById("preview-meta").textContent = `Sources: ${(data.sources || []).join(", ")}`;
         document.getElementById("preview-list").innerHTML = previewCandidates.length
           ? previewCandidates.map((c, idx) => `
-            <label class="list-item pick-row" style="text-transform:none;letter-spacing:0;color:var(--ink);font-weight:400;margin:10px 0 0;">
+            <label class="list-item pick-row">
               <input type="checkbox" class="pick-box" data-idx="${idx}" checked />
               ${c.thumbnail ? `<img class="pick-thumb" loading="lazy" src="${esc(c.thumbnail)}" alt="" onerror="this.style.display='none'" />` : ""}
               <div style="flex:1;min-width:0;">
-                <div style="font-weight:750;font-size:0.9rem;">${esc(c.title)}</div>
+                <div style="font-weight:750;font-size:0.88rem;overflow-wrap:anywhere;">${esc(c.title)}</div>
                 <div class="meta-line">
                   <span class="tag accent">${esc(c.source)}</span>
                   <span>score ${esc(c.score)}</span>
-                  ${c.uploader ? `<span>${esc(c.uploader)}</span>` : ""}
                   ${c.duration != null ? `<span>${fmtDuration(c.duration)}</span>` : ""}
                 </div>
               </div>
@@ -1733,8 +1706,8 @@
           }),
         });
         if (HAS_BRIDGE && typeof window.AndroidBridge.onJobStarted === "function") window.AndroidBridge.onJobStarted();
-        showBanner("search-banner", `Queued ${chosen.length} item(s) (${data.job.id}).`, "ok");
-        setTimeout(() => switchTab("files"), 350);
+        showBanner("search-banner", `Queued ${chosen.length} item(s).`, "ok");
+        setTimeout(() => switchTab("files"), 300);
       } catch (err) {
         showBanner("search-banner", err.message, "err");
       }
@@ -1742,7 +1715,7 @@
 
     document.getElementById("search-direct-btn").addEventListener("click", async () => {
       const query = document.getElementById("search-query").value.trim();
-      if (!query) return showBanner("search-banner", "Type what you want to download.", "err");
+      if (!query) return showBanner("search-banner", "Type a search query.", "err");
       try {
         const data = await apiFetch("/api/jobs/search", {
           method: "POST",
@@ -1758,8 +1731,8 @@
           }),
         });
         if (HAS_BRIDGE && typeof window.AndroidBridge.onJobStarted === "function") window.AndroidBridge.onJobStarted();
-        showBanner("search-banner", `Started bulk job ${data.job.id}.`, "ok");
-        setTimeout(() => switchTab("files"), 350);
+        showBanner("search-banner", `Started job ${data.job.id}.`, "ok");
+        setTimeout(() => switchTab("files"), 300);
       } catch (err) {
         showBanner("search-banner", err.message, "err");
       }
@@ -1775,29 +1748,39 @@
       try {
         const data = await apiFetch("/api/jobs");
         const jobs = data.jobs || [];
-        const active = jobs.find((j) => j.status === "running" || j.status === "queued");
+        const activeJobs = jobs.filter((j) => j.status === "running" || j.status === "queued");
+        const active = activeJobs[0];
         const totalOk = jobs.reduce((acc, j) => acc + (j.succeeded || 0), 0);
-        document.getElementById("home-progress-count").textContent = `${totalOk} saved`;
-        const fill = document.getElementById("home-progress-fill");
-        const eq = document.getElementById("home-eq");
+
+        document.getElementById("stat-saved").textContent = totalOk;
+        document.getElementById("stat-active").textContent = activeJobs.length;
+        document.getElementById("home-saved-label").textContent = `${totalOk} saved`;
+
+        const badge = document.getElementById("dock-badge");
+        badge.textContent = activeJobs.length;
+        badge.classList.toggle("on", activeJobs.length > 0);
+
+        const blocks = [...document.querySelectorAll("#hero-blocks span")];
         if (active) {
-          const pct = active.total > 0 ? Math.round((active.done / active.total) * 100) : (active.current_percent || 20);
-          document.getElementById("home-progress-text").textContent = `Running: ${active.done}/${active.total || "?"} (${active.label})`;
-          fill.style.width = `${Math.max(10, Math.min(100, pct))}%`;
-          fill.classList.add("running");
-          eq.classList.add("on");
+          const ratio = active.total > 0 ? active.done / active.total : (active.current_percent || 0) / 100;
+          const lit = Math.max(1, Math.min(blocks.length, Math.round(ratio * blocks.length)));
+          blocks.forEach((b, i) => { b.className = i < lit ? "done" : i === lit ? "active" : ""; });
+          document.getElementById("home-progress-text").textContent = `Downloading ${active.done}/${active.total || "?"} · ${active.label}`;
         } else {
-          document.getElementById("home-progress-text").textContent = jobs.length ? "All queued jobs complete" : "No active downloads";
-          fill.style.width = jobs.length ? "100%" : "14%";
-          fill.classList.remove("running");
-          eq.classList.remove("on");
+          blocks.forEach((b, i) => { b.className = totalOk > 0 && i < Math.min(blocks.length, totalOk) ? "done" : ""; });
+          document.getElementById("home-progress-text").textContent = totalOk > 0 ? `${totalOk} item(s) saved this session` : "No active downloads";
         }
 
+        // Update mini heatmap cells from recent job activity
+        const cells = [...document.querySelectorAll("#heat-grid .heat-cell")];
+        jobs.slice(0, cells.length).forEach((j, idx) => {
+          const cell = cells[cells.length - 1 - idx];
+          const ok = j.succeeded || 0;
+          cell.className = ok >= 5 ? "heat-cell l3" : ok >= 2 ? "heat-cell l2" : ok >= 1 ? "heat-cell l1" : "heat-cell";
+        });
+
         const el = document.getElementById("jobs-list");
-        if (!jobs.length) {
-          el.innerHTML = '<p class="card-sub" style="margin-top:10px;">No jobs yet.</p>';
-          return;
-        }
+        if (!jobs.length) { el.innerHTML = '<p class="card-sub" style="margin-top:10px;">No jobs yet.</p>'; return; }
         el.innerHTML = jobs.map((j) => {
           const cls = j.status === "done" ? "ok" : j.status === "error" ? "err" : j.status === "running" ? "accent" : "warn";
           const pct = j.total > 0 ? Math.min(100, Math.round((j.done / j.total) * 100)) : (j.current_percent || 0);
@@ -1805,8 +1788,8 @@
           return `
             <div class="list-item">
               <div class="row-between">
-                <div><strong>${esc(j.label)}</strong> <span class="tag ${cls}">${esc(j.status)}</span></div>
-                <div style="display:flex;gap:8px;align-items:center;">
+                <div style="min-width:0;flex:1;"><strong>${esc(j.label)}</strong> <span class="tag ${cls}">${esc(j.status)}</span></div>
+                <div style="display:flex;gap:6px;align-items:center;">
                   <span class="mono">${j.done}/${j.total || "?"}</span>
                   ${canCancel ? `<button class="btn btn-sm btn-danger" onclick="cancelJob('${esc(j.id)}')">Cancel</button>` : ""}
                 </div>
@@ -1815,11 +1798,11 @@
                 <span>OK: ${j.succeeded}</span>
                 <span>Skipped: ${j.skipped}</span>
                 <span>Failed: ${j.failed}</span>
-                ${j.current_title ? `<span>Now: ${esc(j.current_title)}</span>` : ""}
+                ${j.current_title ? `<span style="overflow-wrap:anywhere;">Now: ${esc(j.current_title)}</span>` : ""}
               </div>
-              ${j.error ? `<div style="color:var(--err);font-size:0.82rem;margin-top:6px;">${esc(j.error)}</div>` : ""}
-              ${j.warnings?.length ? `<div style="color:var(--warn);font-size:0.79rem;margin-top:6px;">${esc(j.warnings.join(" | "))}</div>` : ""}
-              <div class="progress-track" style="margin:10px 0 0;"><div class="progress-fill ${j.status === "running" ? "running" : ""}" style="width:${pct}%"></div></div>
+              ${j.error ? `<div style="color:var(--err);font-size:0.81rem;margin-top:6px;overflow-wrap:anywhere;">${esc(j.error)}</div>` : ""}
+              ${j.warnings?.length ? `<div style="color:var(--warn);font-size:0.78rem;margin-top:5px;overflow-wrap:anywhere;">${esc(j.warnings.join(" · "))}</div>` : ""}
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
             </div>`;
         }).join("");
       } catch {}
@@ -1831,16 +1814,13 @@
         const el = document.getElementById("files-list");
         const files = data.files || [];
         document.getElementById("output-dir-label").textContent = `Folder: ${data.output_dir}`;
-        if (!files.length) {
-          el.innerHTML = '<p class="card-sub" style="margin-top:10px;">No saved files yet.</p>';
-          return;
-        }
+        if (!files.length) { el.innerHTML = '<p class="card-sub" style="margin-top:10px;">No saved files yet.</p>'; return; }
         el.innerHTML = files.map((f) => {
           const href = TOKEN ? `${f.url}?token=${encodeURIComponent(TOKEN)}` : f.url;
           return `
             <div class="list-item row-between">
               <div style="min-width:0;flex:1;">
-                <div style="font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(f.name)}</div>
+                <div style="font-weight:750;font-size:0.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(f.name)}</div>
                 <div class="meta-line"><span>${fmtBytes(f.size) || "0 B"}</span><span class="mono">${esc(f.path)}</span></div>
               </div>
               <a class="btn btn-sm btn-primary" href="${esc(href)}" download>Save</a>
@@ -1853,62 +1833,54 @@
       const body = document.getElementById("doctor-body");
       try {
         const d = await apiFetch("/api/doctor");
-        const dot = document.getElementById("doctor-dot");
-        if (!latestUpdate?.has_update) dot.classList.toggle("warn", !d.all_ok);
+        const okCount = (d.checks || []).filter((c) => c.ok).length;
+        document.getElementById("stat-checks").textContent = `${okCount}/${(d.checks || []).length}`;
+        if (!latestUpdate?.has_update) document.getElementById("doctor-dot").classList.toggle("warn", !d.all_ok);
         const checksHtml = (d.checks || []).map((c) => `
           <div class="list-item row-between">
-            <div>
+            <div style="min-width:0;flex:1;">
               <strong>${esc(c.name)}</strong>
-              ${c.version ? `<span class="card-sub" style="display:inline;margin-left:6px;">${esc(c.version)}</span>` : ""}
+              ${c.version ? `<div class="card-sub">${esc(c.version)}</div>` : ""}
               ${!c.ok ? `<div class="card-sub" style="color:var(--warn);">${esc(c.hint)}</div>` : ""}
             </div>
             <span class="tag ${c.ok ? "ok" : "err"}">${c.ok ? "OK" : "MISSING"}</span>
           </div>`).join("");
         document.getElementById("setup-doctor-list").innerHTML = checksHtml;
-        const jsHints = d.js_runtime_hints && Object.keys(d.js_runtime_hints).length
-          ? '<div style="margin-top:14px;"><div style="font-weight:700;margin-bottom:6px;">Install JS Runtime (fixes YouTube 403)</div>' +
-            Object.entries(d.js_runtime_hints).map(([k, v]) => `<div style="margin:6px 0;"><strong style="font-size:0.84rem;">${esc(k)}</strong><br><code>${esc(v)}</code></div>`).join("") +
-            '</div>'
+        const jsHints = d.js_runtime_hints && Object.keys(d.js_runtime_hints).length && d.platform !== "android"
+          ? '<div style="margin-top:12px;"><strong>Install JS Runtime (fixes YouTube 403)</strong>' + Object.entries(d.js_runtime_hints).map(([k, v]) => `<div style="margin-top:6px;"><div style="font-size:0.8rem;font-weight:700;">${esc(k)}</div><code>${esc(v)}</code></div>`).join("") + "</div>"
           : "";
-        const ffHints = d.ffmpeg_hints && Object.keys(d.ffmpeg_hints).length
-          ? '<div style="margin-top:14px;"><div style="font-weight:700;margin-bottom:6px;">Install ffmpeg</div>' +
-            Object.entries(d.ffmpeg_hints).map(([k, v]) => `<div style="margin:6px 0;"><strong style="font-size:0.84rem;">${esc(k)}</strong><br><code>${esc(v)}</code></div>`).join("") +
-            '</div>'
+        const ffHints = d.ffmpeg_hints && Object.keys(d.ffmpeg_hints).length && d.platform !== "android"
+          ? '<div style="margin-top:12px;"><strong>Install ffmpeg</strong>' + Object.entries(d.ffmpeg_hints).map(([k, v]) => `<div style="margin-top:6px;"><div style="font-size:0.8rem;font-weight:700;">${esc(k)}</div><code>${esc(v)}</code></div>`).join("") + "</div>"
           : "";
-        body.innerHTML = `<p class="card-sub" style="margin-top:10px;">OS: ${esc(d.os)} · Output: <span class="mono">${esc(d.output_dir)}</span></p>${checksHtml}${jsHints}${ffHints}`;
+        body.innerHTML = `<p class="card-sub" style="margin-top:8px;">OS: ${esc(d.os)} · <span class="mono">${esc(d.output_dir)}</span></p>${checksHtml}${jsHints}${ffHints}`;
       } catch (err) {
         body.innerHTML = `<p class="card-sub" style="color:var(--err);">${esc(err.message)}</p>`;
       }
     }
 
-    // Updater
     async function checkUpdates(silent = false) {
       const abi = HAS_BRIDGE && typeof window.AndroidBridge.getDeviceAbi === "function" ? window.AndroidBridge.getDeviceAbi() : "";
       const body = document.getElementById("update-body");
       const applyBtn = document.getElementById("apply-update-btn");
       if (!silent) body.textContent = "Checking GitHub releases...";
       try {
-        const q = abi ? `?abi=${encodeURIComponent(abi)}` : "";
-        const d = await apiFetch(`/api/update${q}`);
+        const d = await apiFetch(`/api/update${abi ? `?abi=${encodeURIComponent(abi)}` : ""}`);
         latestUpdate = d;
         document.getElementById("update-badge").textContent = `v${d.current_version}`;
-        if (!d.ok) {
-          if (!silent) showBanner("update-banner", `Check failed: ${d.error}`, "warn");
-          return;
-        }
+        if (!d.ok) { if (!silent) showBanner("update-banner", `Check failed: ${d.error}`, "warn"); return; }
         if (d.has_update) {
-          document.getElementById("doctor-dot").className = "status-dot update";
+          document.getElementById("doctor-dot").className = "status-dot warn";
           applyBtn.disabled = false;
-          applyBtn.textContent = `Update to v${d.latest_version}`;
-          body.innerHTML = `<strong>New release available: v${esc(d.latest_version)}</strong>` +
+          applyBtn.textContent = `Update v${d.latest_version}`;
+          body.innerHTML = `<strong>Update available: v${esc(d.latest_version)}</strong>` +
             (d.asset ? `<div class="meta-line"><span>${esc(d.asset.name)}</span><span>${fmtBytes(d.asset.size)}</span></div>` : "") +
-            (d.notes ? `<div class="card-sub" style="margin-top:8px;white-space:pre-line;">${esc(d.notes.slice(0, 320))}</div>` : "");
-          if (!silent) showBanner("update-banner", `Update v${d.latest_version} is ready.`, "ok");
+            (d.notes ? `<div class="card-sub" style="margin-top:6px;white-space:pre-line;">${esc(d.notes.slice(0, 280))}</div>` : "");
+          if (!silent) showBanner("update-banner", `v${d.latest_version} is ready.`, "ok");
         } else {
           applyBtn.disabled = appMeta.platform === "android";
-          applyBtn.textContent = appMeta.platform === "android" ? "Up to Date" : "Refresh Deps / Update";
+          applyBtn.textContent = appMeta.platform === "android" ? "Up to Date" : "Refresh Deps";
           body.innerHTML = `<strong>Up to date</strong> <span class="card-sub" style="display:inline;">(v${esc(d.current_version)} · ${esc(d.install_mode)})</span>`;
-          if (!silent) showBanner("update-banner", "You are running the latest version.", "ok");
+          if (!silent) showBanner("update-banner", "Latest version installed.", "ok");
         }
       } catch (err) {
         if (!silent) showBanner("update-banner", err.message, "err");
@@ -1919,19 +1891,16 @@
     document.getElementById("apply-update-btn").addEventListener("click", async () => {
       const btn = document.getElementById("apply-update-btn");
       if (appMeta.platform === "android" && HAS_BRIDGE && typeof window.AndroidBridge.downloadAndInstallUpdate === "function") {
-        if (!latestUpdate?.asset?.url) return showBanner("update-banner", "No APK asset found for this device.", "err");
+        if (!latestUpdate?.asset?.url) return showBanner("update-banner", "No APK found for this device.", "err");
         window.AndroidBridge.downloadAndInstallUpdate(latestUpdate.asset.url, latestUpdate.asset.name || "dionix-update.apk");
-        showBanner("update-banner", "Downloading APK update in notification bar...", "ok");
+        showBanner("update-banner", "Downloading update in notification bar...", "ok");
         return;
       }
       btn.disabled = true;
       btn.textContent = "Updating...";
       try {
-        const res = await apiFetch("/api/update", {
-          method: "POST",
-          body: JSON.stringify({ include_deps: document.getElementById("update-deps-check").checked }),
-        });
-        showBanner("update-banner", res.message || res.error || "Update finished.", res.error ? "err" : "ok");
+        const res = await apiFetch("/api/update", { method: "POST", body: JSON.stringify({ include_deps: document.getElementById("update-deps-check").checked }) });
+        showBanner("update-banner", res.message || res.error || "Done.", res.error ? "err" : "ok");
       } catch (err) {
         showBanner("update-banner", err.message, "err");
       } finally {
@@ -1943,7 +1912,6 @@
     document.getElementById("refresh-queue-btn").addEventListener("click", () => { loadJobs(); loadFiles(); });
     document.getElementById("refresh-files-btn").addEventListener("click", loadFiles);
     document.getElementById("refresh-doctor-btn").addEventListener("click", loadDoctor);
-    document.getElementById("open-keys-btn").addEventListener("click", () => switchTab("doctor"));
 
     async function loadConfig() {
       try {
@@ -1959,7 +1927,6 @@
         document.getElementById("hint-openai").textContent = c.has_openai_api_key ? `(${c.openai_api_key_hint})` : "";
       } catch {}
     }
-
     document.getElementById("save-cfg-btn").addEventListener("click", async () => {
       try {
         await apiFetch("/api/config", {
@@ -1979,21 +1946,17 @@
         ["cfg-yt-key", "cfg-gemini-key", "cfg-openai-key"].forEach((id) => { document.getElementById(id).value = ""; });
         await loadConfig();
         loadDoctor();
-        showBanner("cfg-banner", "Settings saved locally.", "ok");
+        showBanner("cfg-banner", "Settings saved.", "ok");
       } catch (err) {
         showBanner("cfg-banner", err.message, "err");
       }
     });
-
     document.getElementById("clear-keys-btn").addEventListener("click", async () => {
       try {
-        await apiFetch("/api/config", {
-          method: "POST",
-          body: JSON.stringify({ clear_youtube_api_key: true, clear_gemini_api_key: true, clear_openai_api_key: true }),
-        });
+        await apiFetch("/api/config", { method: "POST", body: JSON.stringify({ clear_youtube_api_key: true, clear_gemini_api_key: true, clear_openai_api_key: true }) });
         await loadConfig();
         loadDoctor();
-        showBanner("cfg-banner", "Saved API keys cleared.", "warn");
+        showBanner("cfg-banner", "Keys cleared.", "warn");
       } catch (err) {
         showBanner("cfg-banner", err.message, "err");
       }
@@ -2002,7 +1965,7 @@
     async function boot() {
       try {
         appMeta = await apiFetch("/api/meta");
-        document.getElementById("brand-ver").textContent = `v${appMeta.version}`;
+        document.getElementById("home-kicker").textContent = `YOUR MEDIA HUB · V${appMeta.version.toUpperCase()}`;
         document.getElementById("update-badge").textContent = `v${appMeta.version}`;
         if (appMeta.platform === "android") {
           document.getElementById("update-deps-wrap").style.display = "none";

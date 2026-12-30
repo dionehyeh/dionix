@@ -175,7 +175,10 @@ def _list_files(root: Path, limit: int = 120) -> list[dict[str, Any]]:
     files = [
         (p.stat().st_mtime, p)
         for p in root.rglob("*")
-        if p.is_file() and not p.name.startswith(".") and not p.name.endswith((".sqlite3", ".part"))
+        if p.is_file()
+        and not p.name.startswith(".")
+        and not p.name.endswith((".sqlite3", ".part", ".ytdl", ".temp"))
+        and ".temp." not in p.name
     ]
     files.sort(key=lambda item: item[0], reverse=True)
     return [
